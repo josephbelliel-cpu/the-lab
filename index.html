@@ -47,9 +47,12 @@
       --accent-inner: rgba(206, 255, 0, 0.35);
       --accent-shadow: 0 0 0 3px rgba(206, 255, 0, 0.28), 0 8px 22px rgba(140, 190, 0, 0.30);
       --header-bg: rgba(255, 255, 255, 0.70);
-      --glow-1: rgba(206, 255, 0, 0.55);
-      --glow-2: rgba(206, 255, 0, 0.30);
-      --glow-3: rgba(206, 255, 0, 0.38);
+      --glow-1: rgba(206, 255, 0, 0.30);
+      --glow-2: rgba(206, 255, 0, 0.16);
+      --glow-3: rgba(206, 255, 0, 0.20);
+      --edge-track: rgba(0, 0, 0, 0.08);
+      --edge-fill: #B6E600;
+      --edge-glow: drop-shadow(0 0 2px rgba(90, 120, 0, 0.55));
     }
 
     /* Rink Lab (Hockey): black background, Volt Green accents */
@@ -79,9 +82,12 @@
       --accent-inner: rgba(206, 255, 0, 0.10);
       --accent-shadow: 0 0 20px rgba(206, 255, 0, 0.20), 0 8px 24px rgba(0, 0, 0, 0.55);
       --header-bg: rgba(0, 0, 0, 0.62);
-      --glow-1: rgba(206, 255, 0, 0.24);
-      --glow-2: rgba(206, 255, 0, 0.12);
-      --glow-3: rgba(206, 255, 0, 0.16);
+      --glow-1: rgba(206, 255, 0, 0.16);
+      --glow-2: rgba(206, 255, 0, 0.08);
+      --glow-3: rgba(206, 255, 0, 0.10);
+      --edge-track: rgba(255, 255, 255, 0.10);
+      --edge-fill: #CEFF00;
+      --edge-glow: drop-shadow(0 0 6px rgba(206, 255, 0, 0.55));
     }
 
     * {
@@ -163,13 +169,6 @@
     }
     .animate-in { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* Timer + rep counter shown together */
-    #rep-display-box.rep-compact { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .rep-compact #big-rep-number { font-size: 56px; }
-    .rep-compact .rep-btn { width: 52px; height: 52px; font-size: 24px; }
-    .rep-compact .rep-mid { min-width: 150px; }
-    .rep-compact #big-rep-label { margin-top: 4px; letter-spacing: 0.14em; }
-
     .lab-field {
       width: 100%;
       background-color: var(--surface);
@@ -233,9 +232,120 @@
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       backdrop-filter: blur(18px) saturate(160%);
     }
+
+    /* ===== Moving contour background ===== */
+    #bg-contours {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ===== Edge bar (screen outline that completes with the timer) ===== */
+    #edge-bar {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 70;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #edge-bar.edge-off { opacity: 0; }
+    #edge-track, #edge-fill { fill: none; stroke-width: 7; }
+    #edge-track { stroke: var(--edge-track); }
+    #edge-fill { stroke: var(--edge-fill); stroke-linecap: round; filter: var(--edge-glow); }
+    #edge-bar.edge-rest #edge-fill { stroke: var(--text-muted); filter: none; }
+
+    /* ===== Workout screen ===== */
+    #view-workout {
+      height: 100vh;
+      height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    #swipe-track { min-height: 0; }
+    #swipe-track .swipe-slide { overflow-y: auto; }
+
+    #active-drill-title { font-size: 24px; transition: font-size 0.3s ease; }
+    #focus-step { display: none; }
+    #timer-phase-pill { margin-bottom: 12px; }
+    #timer-subtext { margin-top: 8px; }
+    #pre-controls { margin-top: 20px; }
+    #focus-controls { display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+
+    #big-clock {
+      font-size: 88px;
+      transition: font-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #big-clock[data-mode="reps"] { font-size: 120px; }
+
+    .ctl-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .ctl-btn:active { transform: scale(0.92); }
+    .ctl-btn.hidden { display: none; }
+
+    /* --- Big-timer mode: clock fills the screen, everything else steps back --- */
+    #view-workout.focus #wo-top,
+    #view-workout.focus #wo-nav,
+    #view-workout.focus #active-category-badge,
+    #view-workout.focus #wo-desc-label,
+    #view-workout.focus #wo-desc-hint,
+    #view-workout.focus #pre-controls { display: none; }
+
+    #view-workout.focus #focus-step { display: block; margin-bottom: 4px; }
+    #view-workout.focus #focus-controls { display: flex; }
+    #view-workout.focus #wo-head { margin-top: 14px; margin-bottom: 0; }
+    #view-workout.focus #active-drill-title { font-size: 17px; }
+    #view-workout.focus #timer-phase-pill { margin-bottom: 4px; }
+    #view-workout.focus #timer-subtext { margin-top: 2px; }
+
+    #view-workout.focus #big-clock { font-size: min(33vw, 148px, 30vh); }
+    #view-workout.focus #big-clock[data-len="4"] { font-size: min(42vw, 188px, 34vh); }
+    #view-workout.focus #big-clock[data-len="3"] { font-size: min(54vw, 240px, 40vh); }
+    #view-workout.focus #big-clock[data-len="2"],
+    #view-workout.focus #big-clock[data-len="1"] { font-size: min(74vw, 330px, 46vh); }
+
+    #view-workout.focus #wo-desc {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      padding: 0 12px;
+      margin-bottom: 0;
+      text-align: center;
+    }
+    #view-workout.focus #active-drill-desc {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Keep the page dots clear of the edge bar's rounded corners */
+    #view-workout.focus #wo-dots { padding-left: 34px; padding-right: 34px; margin-bottom: 10px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Moving Volt Green contour lines (drawn by script, sits behind everything) -->
+  <canvas id="bg-contours" aria-hidden="true"></canvas>
+
+  <!-- Edge bar: outlines the screen and completes as the timer runs -->
+  <svg id="edge-bar" class="edge-off" aria-hidden="true">
+    <path id="edge-track"></path>
+    <path id="edge-fill"></path>
+  </svg>
 
   <!-- Toast Banner (No alert/confirm used) -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-2.5 rounded-full btn-accent text-xs uppercase tracking-wider shadow-xl">
@@ -351,10 +461,10 @@
   <!-- =========================================================
        VIEW 4: ACTIVE WORKOUT INSTRUCTOR (WHOOP-STYLE)
   ========================================================== -->
-  <section id="view-workout" class="hidden min-h-screen flex flex-col max-w-md w-full mx-auto px-4 py-4">
-    <div class="shrink-0">
+  <section id="view-workout" class="hidden flex flex-col max-w-md w-full mx-auto py-4">
+    <div id="wo-top" class="shrink-0 px-4">
       <div class="flex items-center justify-between gap-2">
-        <button id="workout-exit-btn" class="w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-base active:scale-95 transition shrink-0">✕</button>
+        <button id="workout-exit-btn" aria-label="Exit workout" class="w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-base active:scale-95 transition shrink-0">✕</button>
         <div class="text-center min-w-0 flex-1">
           <p id="active-session-name" class="text-xs font-black uppercase tracking-[0.14em] truncate">Session</p>
           <p id="active-elapsed" class="text-[11px] font-semibold text-muted-app tabular-nums">00:00 elapsed</p>
@@ -366,95 +476,88 @@
       </div>
     </div>
 
-    <div class="text-center mt-5 mb-2 shrink-0 px-2">
-      <span id="active-category-badge" class="inline-block px-3 py-1 rounded-full bg-surface border border-app text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">
-        CATEGORY
-      </span>
-      <h2 id="active-drill-title" class="text-2xl font-black tracking-tight leading-tight">
-        Drill Title
-      </h2>
-    </div>
+    <!-- Swipe left/right: Timer page <-> Details & Edit page -->
+    <div id="swipe-track" class="swipe-track flex-1">
 
-    <!-- HUGE DISTANCE-READABLE CENTERPIECE (timer, rep counter, or both) -->
-    <div class="flex-1 flex flex-col items-center justify-center my-3 min-h-[210px]">
-      <!-- Timed Display -->
-      <div id="timer-display-box" class="hidden w-full text-center">
-        <span id="timer-phase-pill" class="inline-block px-3.5 py-1 rounded-full border border-app bg-surface text-xs font-black uppercase tracking-[0.22em] mb-3">
-          WORK
-        </span>
-        <div id="big-clock" class="hero-metric text-[88px] sm:text-[96px] font-black select-none">
-          00:45
+      <!-- PAGE 1: TIMER -->
+      <div class="swipe-slide flex flex-col px-4">
+        <div id="wo-head" class="text-center mt-5 mb-2 shrink-0 px-2">
+          <span id="active-category-badge" class="inline-block px-3 py-1 rounded-full bg-surface border border-app text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">CATEGORY</span>
+          <p id="focus-step" class="text-[11px] font-black uppercase tracking-[0.2em] text-muted-app tabular-nums">1 / 13</p>
+          <h2 id="active-drill-title" class="font-black tracking-tight leading-tight">Drill Title</h2>
         </div>
-        <p id="timer-subtext" class="text-xs font-bold uppercase tracking-[0.18em] text-muted-app mt-2">
-          45s Work / 20s Rest
-        </p>
-        <div class="flex items-center justify-center gap-3 mt-5">
-          <button id="clock-play-btn" class="px-8 py-3.5 rounded-full btn-accent text-sm uppercase tracking-wider min-w-[140px]">
-            Start
-          </button>
-          <button id="clock-reset-btn" class="px-5 py-3.5 rounded-full border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">
-            Reset
-          </button>
-        </div>
-      </div>
 
-      <!-- Rep Display -->
-      <div id="rep-display-box" class="hidden w-full text-center">
-        <div class="flex items-center justify-center gap-6">
-          <button id="big-rep-minus" class="rep-btn w-16 h-16 rounded-full border-2 border-app bg-surface text-3xl font-black flex items-center justify-center active:scale-90 transition select-none">−</button>
-          <div class="rep-mid min-w-[130px]">
-            <div id="big-rep-number" class="hero-metric text-[96px] sm:text-[110px] font-black select-none">10</div>
-            <div id="big-rep-label" class="text-xs font-black uppercase tracking-[0.25em] text-muted-app mt-2">MAKES</div>
+        <div id="wo-center" class="flex-1 flex flex-col items-center justify-center text-center">
+          <span id="timer-phase-pill" class="inline-block px-3.5 py-1 rounded-full border border-app bg-surface text-xs font-black uppercase tracking-[0.22em]">WORK</span>
+          <div id="big-clock" class="hero-metric font-black select-none" data-len="5" data-mode="time">00:45</div>
+          <p id="timer-subtext" class="text-xs font-bold uppercase tracking-[0.18em] text-muted-app"></p>
+
+          <div id="pre-controls">
+            <button id="clock-start-btn" class="px-10 py-3.5 rounded-full btn-accent text-sm uppercase tracking-wider min-w-[170px]">Start</button>
           </div>
-          <button id="big-rep-plus" class="rep-btn w-16 h-16 rounded-full btn-accent text-3xl font-black flex items-center justify-center active:scale-90 transition select-none">+</button>
-        </div>
-        <p id="rep-target-hint" class="text-xs font-bold uppercase tracking-[0.16em] text-muted-app mt-4">
-          Goal: 10 Makes · Tracked: 0
-        </p>
-      </div>
-    </div>
 
-    <!-- SWIPEABLE BOTTOM CARDS -->
-    <div class="shrink-0 mb-3">
-      <div class="flex items-center justify-between px-1 mb-2">
-        <button id="slide-prev-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Description</button>
-        <div class="flex items-center gap-2">
-          <span id="dot-0" class="w-5 h-1.5 rounded-full bg-accent transition-all"></span>
-          <span id="dot-1" class="w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all"></span>
-        </div>
-        <button id="slide-next-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Live Edit</button>
-      </div>
-
-      <div id="swipe-track" class="swipe-track rounded-3xl border border-app bg-surface">
-        <!-- Slide 1: Description & Cues -->
-        <div class="swipe-slide p-5 min-h-[150px] flex flex-col justify-between">
-          <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-1.5">Description &amp; Cues</p>
-            <p id="active-drill-desc" class="text-sm font-medium leading-relaxed"></p>
+          <div id="focus-controls">
+            <button id="focus-pause-btn" aria-label="Pause" title="Pause" class="ctl-btn btn-accent"></button>
+            <button id="focus-stop-btn" aria-label="Stop" title="Stop" class="ctl-btn border border-app bg-surface">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <button id="focus-reset-btn" aria-label="Reset timer" title="Reset" class="ctl-btn border border-app bg-surface">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button id="focus-next-btn" aria-label="Next drill" title="Next drill" class="ctl-btn border border-app bg-surface">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16.5" y="5" width="3" height="14" rx="1"/></svg>
+            </button>
           </div>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app mt-3">Swipe left to swap or edit →</p>
         </div>
 
-        <!-- Slide 2: Live Edit / Swap -->
-        <div class="swipe-slide p-4 min-h-[150px] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-2">
-            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">Live Edit / Swap</p>
+        <div id="wo-desc" class="shrink-0 rounded-3xl border border-app bg-surface p-5 mb-1">
+          <p id="wo-desc-label" class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-1.5">Cues</p>
+          <p id="active-drill-desc" class="text-sm font-medium leading-relaxed"></p>
+          <p id="wo-desc-hint" class="text-[10px] font-bold uppercase tracking-widest text-muted-app mt-3">Swipe left for details &amp; edits →</p>
+        </div>
+      </div>
+
+      <!-- PAGE 2: DETAILS & EDIT -->
+      <div class="swipe-slide flex flex-col px-4">
+        <div class="mt-5 mb-3 px-1">
+          <p id="detail-category" class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">CATEGORY</p>
+          <h3 id="detail-title" class="text-2xl font-black tracking-tight leading-tight mt-1">Drill Title</h3>
+          <p id="detail-meta" class="text-xs font-bold uppercase tracking-[0.16em] text-muted-app mt-1.5"></p>
+        </div>
+
+        <div class="rounded-3xl border border-app bg-surface p-5">
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Description &amp; Cues</p>
+          <p id="detail-desc" class="text-base font-medium leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-3xl border border-app bg-surface p-4 mt-3">
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">Edit This Session</p>
             <div class="flex items-center gap-1.5">
-              <button id="live-up-btn" class="px-2.5 py-1 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↑ Up</button>
-              <button id="live-down-btn" class="px-2.5 py-1 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↓ Down</button>
+              <button id="live-up-btn" class="px-3 py-1.5 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↑ Up</button>
+              <button id="live-down-btn" class="px-3 py-1.5 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↓ Down</button>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="live-swap-btn" class="py-2.5 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">⇄ Swap</button>
-            <button id="live-add-btn" class="py-2.5 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">+ Add After</button>
-            <button id="live-remove-btn" class="py-2.5 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">− Remove</button>
-            <button id="live-save-btn" class="py-2.5 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">Save Edits</button>
+            <button id="live-swap-btn" class="py-3 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">⇄ Swap</button>
+            <button id="live-add-btn" class="py-3 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">+ Add After</button>
+            <button id="live-remove-btn" class="py-3 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">− Remove</button>
+            <button id="live-save-btn" class="py-3 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">Save Edits</button>
           </div>
         </div>
       </div>
     </div>
 
-    <nav class="shrink-0 grid grid-cols-3 gap-2.5 pt-2">
+    <div id="wo-dots" class="shrink-0 flex items-center justify-between px-5 mt-2">
+      <button id="slide-prev-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Timer</button>
+      <div class="flex items-center gap-2">
+        <span id="dot-0" class="w-5 h-1.5 rounded-full bg-accent transition-all"></span>
+        <span id="dot-1" class="w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all"></span>
+      </div>
+      <button id="slide-next-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Details</button>
+    </div>
+
+    <nav id="wo-nav" class="shrink-0 grid grid-cols-3 gap-2.5 pt-2 px-4">
       <button id="workout-prev-btn" class="col-span-1 py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition disabled:opacity-35">← Prev</button>
       <button id="workout-next-btn" class="col-span-2 py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Next Drill →</button>
     </nav>
@@ -523,6 +626,22 @@
           <div class="grid grid-cols-2 gap-2">
             <button data-set="sound:on">On</button>
             <button data-set="sound:off">Off</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Edge Bar</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-set="edge:fill">Fills Up</button>
+            <button data-set="edge:drain">Drains Down</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Break Between Drills</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button data-set="break:0">Off</button>
+            <button data-set="break:15">15s</button>
+            <button data-set="break:30">30s</button>
+            <button data-set="break:60">60s</button>
           </div>
         </div>
         <div>
@@ -596,17 +715,19 @@
     }
 
     // =========================================================================
-    // SETTINGS (clock mode + sound) — saved on this device
+    // SETTINGS (clock mode, sound, edge bar, break length) — saved on this device
     // =========================================================================
     const SETTINGS_KEY = 'lab_settings_v1';
     const IDEAS_KEY = 'lab_feature_ideas_v1';
 
-    let settings = { clockMode: 'down', sound: true };
+    let settings = { clockMode: 'down', sound: true, edgeMode: 'fill', breakSec: 30 };
     try {
       const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
       if (savedSettings && typeof savedSettings === 'object') {
         if (savedSettings.clockMode === 'up' || savedSettings.clockMode === 'down') settings.clockMode = savedSettings.clockMode;
         if (typeof savedSettings.sound === 'boolean') settings.sound = savedSettings.sound;
+        if (savedSettings.edgeMode === 'fill' || savedSettings.edgeMode === 'drain') settings.edgeMode = savedSettings.edgeMode;
+        if (Number.isFinite(savedSettings.breakSec) && savedSettings.breakSec >= 0 && savedSettings.breakSec <= 600) settings.breakSec = savedSettings.breakSec;
       }
     } catch (e) {}
 
@@ -839,14 +960,8 @@
     let activeSession = null;
     let sessionModified = false;
     let currentIndex = 0;
-    let repCounts = {};
     let elapsedStart = 0;
     let elapsedTimer = null;
-
-    let clockPhase = 'WORK';
-    let clockRemaining = 45;
-    let clockInterval = null;
-    let clockRunning = false;
 
     let libraryMode = 'swap';
     let builderStep = 0;
@@ -949,12 +1064,15 @@
     });
 
     // =========================================================================
-    // SETTINGS MODAL (clock mode, sound, feature ideas)
+    // SETTINGS MODAL (clock mode, sound, edge bar, break, feature ideas)
     // =========================================================================
     function renderSettings() {
       document.querySelectorAll('[data-set]').forEach(btn => {
         const [key, val] = btn.dataset.set.split(':');
-        const current = key === 'sound' ? (settings.sound ? 'on' : 'off') : settings.clockMode;
+        const current = key === 'sound' ? (settings.sound ? 'on' : 'off')
+          : key === 'edge' ? settings.edgeMode
+          : key === 'break' ? String(settings.breakSec)
+          : settings.clockMode;
         btn.className = 'py-3 rounded-xl text-xs font-black uppercase tracking-wider transition '
           + (current === val ? 'btn-accent' : 'border border-app bg-surface text-muted-app');
       });
@@ -965,12 +1083,15 @@
         const [key, val] = btn.dataset.set.split(':');
         if (key === 'sound') {
           settings.sound = val === 'on';
-          saveSettings();
           if (settings.sound) playBeep(880, 0.12);
+        } else if (key === 'edge') {
+          settings.edgeMode = val;
+        } else if (key === 'break') {
+          settings.breakSec = Number(val) || 0;
         } else {
           settings.clockMode = val;
-          saveSettings();
         }
+        saveSettings();
         renderSettings();
       });
     });
@@ -1172,7 +1293,7 @@
     $('import-save-btn').addEventListener('click', () => {
       const drills = parseImport($('import-text').value);
       if (!drills.length) return showToast('No drills found');
-      const totalSec = drills.reduce((sum, d) => sum + (d.workSec || 90) + 45, 0);
+      const totalSec = drills.reduce((sum, d) => sum + (d.workSec || 90) + settings.breakSec, 0);
       const newSess = {
         id: `${currentSport}-import-${Date.now()}`,
         name: $('import-name').value.trim() || 'Imported Session',
@@ -1279,16 +1400,19 @@
     // per area in turn so every area gets an even share and no two runs match.
     function generateCustomPlan() {
       const sd = SPORT_DATA[currentSport];
-      const maxMap = { '20 min': 7, '30 min': 11, '45 min': 16, '60 min': 21 };
-      const maxDrills = maxMap[builderData.time] || 11;
+      // Fill the chosen time: each drill costs its work time plus the break
+      const budget = (parseInt(builderData.time, 10) || 30) * 60;
+      const gap = settings.breakSec;
+      const cost = d => (Number(d.workSec) || 90) + gap;
       const picked = [clone(sd.library[0])];
+      let used = cost(picked[0]);
 
       const areas = shuffle(builderData.areas.slice());
       const queues = {};
-      let guard = 0;
-      while (picked.length < maxDrills && guard++ < 200) {
+      let guard = 0, full = false;
+      while (!full && guard++ < 400) {
+        let added = false;
         for (const key of areas) {
-          if (picked.length >= maxDrills) break;
           const pool = sd.pools[key] || [];
           if (!pool.length) continue;
           if (!queues[key] || !queues[key].length) queues[key] = shuffle(pool.slice());
@@ -1298,8 +1422,13 @@
             id = queues[key].shift();
           }
           const drill = sd.library.find(d => d.id === id);
-          if (drill) picked.push(clone(drill));
+          if (!drill) continue;
+          if (used + cost(drill) > budget + 20) { full = true; break; }
+          picked.push(clone(drill));
+          used += cost(drill);
+          added = true;
         }
+        if (!added) break;
       }
 
       builderData.generatedDrills = picked;
@@ -1347,13 +1476,280 @@
     }
 
     // =========================================================================
-    // ACTIVE WORKOUT INSTRUCTOR
+    // ACTIVE WORKOUT
+    // Phases: IDLE (waiting for Start) -> WORK -> REST (next drill shown) -> WORK ...
+    // Timers roll into the next thing on their own. Drills with no timer wait
+    // for the Next button.
     // =========================================================================
+    let phase = 'IDLE';
+    let running = false;
+    let focusOn = false;       // big-timer mode
+    let phaseDur = 0;          // seconds in the current phase
+    let phaseElapsedMs = 0;
+    let lastTickTs = 0;
+    let rafId = null;
+    let lastBeepSec = -1;
+    let edgeLen = 0;
+    let wakeLock = null;
+
+    const ICON_PAUSE = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    const ICON_PLAY = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+    const curDrill = () => activeSession.drills[currentIndex];
+    const isLastDrill = () => currentIndex >= activeSession.drills.length - 1;
+
+    // Keeps the phone screen on during a workout (where the phone supports it)
+    async function keepAwake(on) {
+      try {
+        if (on) {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } else if (wakeLock) {
+          const lock = wakeLock;
+          wakeLock = null;
+          await lock.release();
+        }
+      } catch (e) {
+        wakeLock = null;
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !$('view-workout').classList.contains('hidden')) keepAwake(true);
+    });
+
+    // ---- Edge bar ------------------------------------------------------------
+    function layoutEdge() {
+      const w = window.innerWidth, h = window.innerHeight, i = 5;
+      const r = Math.max(8, Math.min(46, w / 5, h / 5));
+      const d = `M ${w / 2} ${i} H ${w - i - r} A ${r} ${r} 0 0 1 ${w - i} ${i + r} V ${h - i - r} A ${r} ${r} 0 0 1 ${w - i - r} ${h - i} H ${i + r} A ${r} ${r} 0 0 1 ${i} ${h - i - r} V ${i + r} A ${r} ${r} 0 0 1 ${i + r} ${i} H ${w / 2}`;
+      $('edge-bar').setAttribute('viewBox', `0 0 ${w} ${h}`);
+      $('edge-track').setAttribute('d', d);
+      $('edge-fill').setAttribute('d', d);
+      try { edgeLen = $('edge-fill').getTotalLength(); } catch (e) { edgeLen = 0; }
+      if (!edgeLen) edgeLen = 2 * (w + h);
+      $('edge-fill').style.strokeDasharray = `${edgeLen} ${edgeLen}`;
+      paintEdge();
+    }
+
+    function paintEdge() {
+      const p = phaseDur > 0 ? Math.min(1, phaseElapsedMs / (phaseDur * 1000)) : 0;
+      const shown = settings.edgeMode === 'drain' ? 1 - p : p;
+      const fill = $('edge-fill');
+      fill.style.strokeDashoffset = String(edgeLen * (1 - shown));
+      fill.style.opacity = shown < 0.003 ? '0' : '1';
+    }
+
+    function updateEdgeVis() {
+      const bar = $('edge-bar');
+      bar.classList.toggle('edge-off', !(focusOn && phase !== 'IDLE'));
+      bar.classList.toggle('edge-rest', phase === 'REST');
+    }
+
+    // ---- Painting --------------------------------------------------------------
+    function formatBig(sec) {
+      if (sec < 60) return String(sec);
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function paintClock() {
+      const d = curDrill();
+      const el = $('big-clock');
+      let text;
+      if (phase === 'IDLE' && !hasTimer(d)) {
+        // No timer on this drill: the rep goal is the big number
+        text = String(Number(d.target) || 0);
+        el.dataset.mode = 'reps';
+      } else {
+        const dur = phase === 'IDLE' ? Number(d.workSec) : phaseDur;
+        const elapsed = phase === 'IDLE' ? 0 : phaseElapsedMs / 1000;
+        const value = settings.clockMode === 'up'
+          ? Math.min(dur, Math.floor(elapsed))
+          : Math.max(0, Math.ceil(dur - elapsed));
+        text = focusOn ? formatBig(value) : formatMMSS(value);
+        el.dataset.mode = 'time';
+      }
+      if (el.textContent !== text) el.textContent = text;
+      el.dataset.len = String(text.length);
+    }
+
+    function renderDrillTexts() {
+      const total = activeSession.drills.length;
+      const d = curDrill();
+      const timed = hasTimer(d);
+      const unit = d.unit || 'REPS';
+
+      $('active-session-name').textContent = activeSession.name;
+      $('active-step-counter').textContent = `${currentIndex + 1} / ${total}`;
+      $('focus-step').textContent = `${currentIndex + 1} / ${total}`;
+      $('active-progress-bar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+      $('active-category-badge').textContent = d.category;
+      $('active-drill-title').textContent = d.title;
+      $('active-drill-desc').innerText = d.description || '';
+
+      $('detail-category').textContent = d.category;
+      $('detail-title').textContent = d.title;
+      $('detail-meta').textContent = drillMeta(d);
+      $('detail-desc').innerText = d.description || 'No description for this drill.';
+
+      const goal = hasReps(d) ? `Goal ${d.target} ${unit}` : '';
+      if (phase === 'REST') {
+        $('timer-phase-pill').textContent = 'REST · UP NEXT';
+        $('timer-subtext').textContent = [timed ? `${d.workSec}s` : '', goal].filter(Boolean).join(' · ');
+      } else if (timed) {
+        $('timer-phase-pill').textContent = 'WORK';
+        const parts = [`${d.workSec}s`, goal];
+        if (settings.clockMode === 'up') parts.push('Count Up');
+        $('timer-subtext').textContent = parts.filter(Boolean).join(' · ');
+      } else {
+        $('timer-phase-pill').textContent = 'REPS';
+        $('timer-subtext').textContent = `${unit} · Tap next when done`;
+      }
+
+      $('workout-prev-btn').disabled = currentIndex === 0;
+      $('workout-next-btn').textContent = isLastDrill() ? 'Finish' : 'Next Drill →';
+    }
+
+    function syncControls() {
+      const timerLive = phase !== 'IDLE';
+      $('focus-pause-btn').classList.toggle('hidden', !timerLive);
+      $('focus-reset-btn').classList.toggle('hidden', !timerLive);
+      $('focus-pause-btn').innerHTML = running ? ICON_PAUSE : ICON_PLAY;
+      $('focus-pause-btn').setAttribute('aria-label', running ? 'Pause' : 'Resume');
+      $('clock-start-btn').textContent = 'Start';
+    }
+
+    function setFocus(on) {
+      focusOn = on;
+      $('view-workout').classList.toggle('focus', on);
+      updateEdgeVis();
+    }
+
+    // ---- Timer engine ----------------------------------------------------------
+    function stopLoop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function run() {
+      if (rafId) cancelAnimationFrame(rafId);
+      running = true;
+      lastTickTs = Date.now();
+      syncControls();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startPhase(name, dur) {
+      phase = name;
+      phaseDur = dur;
+      phaseElapsedMs = 0;
+      lastBeepSec = -1;
+      renderDrillTexts();
+      paintClock();
+      paintEdge();
+      updateEdgeVis();
+      syncControls();
+    }
+
+    function tick() {
+      if (!running) return;
+      const now = Date.now();
+      phaseElapsedMs += Math.max(0, now - lastTickTs);
+      lastTickTs = now;
+
+      if (phaseElapsedMs >= phaseDur * 1000) {
+        phaseElapsedMs = phaseDur * 1000;
+        paintClock();
+        paintEdge();
+        onPhaseEnd();
+        if (!running) return;
+        lastTickTs = Date.now();
+      } else {
+        const rem = Math.ceil(phaseDur - phaseElapsedMs / 1000);
+        if (rem >= 1 && rem <= 3 && rem !== lastBeepSec) {
+          lastBeepSec = rem;
+          playBeep(740, 0.07); // 3-2-1 lead-in
+        }
+      }
+
+      paintClock();
+      paintEdge();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Start the current drill's timer, or wait on it if it has none
+    function enterDrill() {
+      const d = curDrill();
+      playBeep(980, 0.3);
+      if (hasTimer(d)) {
+        startPhase('WORK', Number(d.workSec));
+      } else {
+        stopLoop();
+        phase = 'IDLE';
+        phaseDur = 0;
+        phaseElapsedMs = 0;
+        renderDrillTexts();
+        paintClock();
+        paintEdge();
+        updateEdgeVis();
+        syncControls();
+      }
+    }
+
+    function onPhaseEnd() {
+      if (phase === 'WORK') {
+        if (isLastDrill()) {
+          playBeep(980, 0.4);
+          finishWorkout();
+          return;
+        }
+        const gap = Math.max(Number(curDrill().restSec) || 0, settings.breakSec);
+        currentIndex++; // show the next drill during the rest so you can read it
+        if (gap > 0) {
+          playBeep(520, 0.25);
+          startPhase('REST', gap);
+        } else {
+          enterDrill();
+        }
+      } else if (phase === 'REST') {
+        enterDrill();
+      }
+    }
+
+    function finishWorkout() {
+      stopLoop();
+      phase = 'IDLE';
+      phaseDur = 0;
+      phaseElapsedMs = 0;
+      setFocus(false);
+      if (elapsedTimer) clearInterval(elapsedTimer);
+      keepAwake(false);
+      $('summary-title').textContent = activeSession.name;
+      $('summary-drills').textContent = activeSession.drills.length;
+      $('summary-time').textContent = formatMMSS(Math.floor((Date.now() - elapsedStart) / 1000));
+      $('summary-save-btn').classList.toggle('hidden', !sessionModified);
+      showView('view-summary');
+    }
+
+    // Back to the normal (pre-Start) screen for the current drill
+    function renderActiveDrill() {
+      stopLoop();
+      phase = 'IDLE';
+      phaseDur = 0;
+      phaseElapsedMs = 0;
+      setFocus(false);
+      renderDrillTexts();
+      paintClock();
+      paintEdge();
+      syncControls();
+    }
+
     function startWorkout(session) {
       activeSession = clone(session);
       sessionModified = false;
       currentIndex = 0;
-      repCounts = {};
       elapsedStart = Date.now();
       if (elapsedTimer) clearInterval(elapsedTimer);
       $('active-elapsed').textContent = '00:00 elapsed';
@@ -1363,135 +1759,55 @@
 
       showView('view-workout');
       renderActiveDrill();
+      layoutEdge();
       $('swipe-track').scrollTo({ left: 0, behavior: 'auto' });
       updateSwipeDots(0);
+      keepAwake(true);
     }
 
-    function stopClock() {
-      clockRunning = false;
-      if (clockInterval) {
-        clearInterval(clockInterval);
-        clockInterval = null;
-      }
-      $('clock-play-btn').textContent = 'Start';
-    }
-
-    // Count Down shows time left; Count Up shows time elapsed toward the goal
-    function paintClock() {
-      const drill = activeSession.drills[currentIndex];
-      const total = clockPhase === 'REST' ? Number(drill.restSec) || 0 : Number(drill.workSec) || 0;
-      const value = settings.clockMode === 'up' ? Math.max(0, total - clockRemaining) : Math.max(0, clockRemaining);
-      $('big-clock').textContent = formatMMSS(value);
-    }
-
-    function paintReps() {
-      const drill = activeSession.drills[currentIndex];
-      if (!hasReps(drill)) return;
-      const tracked = repCounts[currentIndex] || 0;
-      const unit = drill.unit || 'REPS';
-      if (hasTimer(drill)) {
-        // Compact counter under the timer: counts up toward the goal
-        $('big-rep-number').textContent = tracked;
-        $('big-rep-label').textContent = `${unit} · GOAL ${drill.target}`;
+    // ---- Controls --------------------------------------------------------------
+    // Start: go big. Timer and edge bar start together.
+    $('clock-start-btn').addEventListener('click', () => {
+      const d = curDrill();
+      keepAwake(true);
+      setFocus(true);
+      if (hasTimer(d)) {
+        playBeep(660, 0.1);
+        startPhase('WORK', Number(d.workSec));
+        run();
       } else {
-        const remaining = Math.max(0, drill.target - tracked);
-        $('big-rep-number').textContent = remaining;
-        $('big-rep-label').textContent = unit;
-        $('rep-target-hint').textContent = `Goal: ${drill.target} ${unit} · Tracked: ${tracked}`;
-      }
-    }
-
-    function renderActiveDrill() {
-      stopClock();
-      const total = activeSession.drills.length;
-      const drill = activeSession.drills[currentIndex];
-      const timed = hasTimer(drill);
-      const reps = hasReps(drill);
-
-      $('active-session-name').textContent = activeSession.name;
-      $('active-step-counter').textContent = `${currentIndex + 1} / ${total}`;
-      $('active-progress-bar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
-      $('active-category-badge').textContent = drill.category;
-      $('active-drill-title').textContent = drill.title;
-      $('active-drill-desc').innerText = drill.description || '';
-
-      $('timer-display-box').classList.toggle('hidden', !timed);
-      $('rep-display-box').classList.toggle('hidden', !reps);
-      $('rep-display-box').classList.toggle('rep-compact', timed && reps);
-      $('rep-target-hint').classList.toggle('hidden', timed && reps);
-
-      if (timed) {
-        clockPhase = 'WORK';
-        clockRemaining = drill.workSec;
-        $('timer-phase-pill').textContent = 'WORK';
         paintClock();
-        const base = drill.restSec > 0 ? `${drill.workSec}s Work / ${drill.restSec}s Rest` : `${drill.workSec}s Total`;
-        $('timer-subtext').textContent = settings.clockMode === 'up' ? `${base} · Count Up` : base;
+        syncControls();
       }
-      if (reps) paintReps();
-
-      $('workout-prev-btn').disabled = currentIndex === 0;
-      $('workout-next-btn').textContent = currentIndex === total - 1 ? 'Finish' : 'Next Drill →';
-    }
-
-    $('clock-play-btn').addEventListener('click', () => {
-      const drill = activeSession.drills[currentIndex];
-      if (clockRunning) {
-        stopClock();
-        return;
-      }
-      if (clockRemaining <= 0) {
-        // Finished already: Start runs it again from the top
-        clockPhase = 'WORK';
-        clockRemaining = drill.workSec;
-        $('timer-phase-pill').textContent = 'WORK';
-        paintClock();
-      }
-      playBeep(660, 0.1);
-      clockRunning = true;
-      $('clock-play-btn').textContent = 'Pause';
-      clockInterval = setInterval(() => {
-        clockRemaining--;
-        if (clockRemaining <= 0) {
-          if (clockPhase === 'WORK' && drill.restSec > 0) {
-            playBeep(520, 0.25);
-            clockPhase = 'REST';
-            clockRemaining = drill.restSec;
-            $('timer-phase-pill').textContent = 'REST';
-            showToast('Rest Interval');
-          } else {
-            playBeep(980, 0.3);
-            clockRemaining = 0;
-            paintClock();
-            stopClock();
-            showToast('Time Up!');
-            return;
-          }
-        }
-        paintClock();
-      }, 1000);
     });
 
-    $('clock-reset-btn').addEventListener('click', () => {
-      const drill = activeSession.drills[currentIndex];
-      stopClock();
-      clockPhase = 'WORK';
-      clockRemaining = drill.workSec;
-      $('timer-phase-pill').textContent = 'WORK';
+    $('focus-pause-btn').addEventListener('click', () => {
+      if (phase === 'IDLE') return;
+      if (running) { stopLoop(); syncControls(); }
+      else run();
+    });
+
+    // Stop: timer stops and the screen goes back to how it looked before Start
+    $('focus-stop-btn').addEventListener('click', renderActiveDrill);
+
+    // Reset: timer restarts from the top, big screen stays
+    $('focus-reset-btn').addEventListener('click', () => {
+      if (phase === 'IDLE') return;
+      phaseElapsedMs = 0;
+      lastBeepSec = -1;
+      lastTickTs = Date.now();
       paintClock();
+      paintEdge();
     });
 
-    // Rep taps only repaint the counter, so a running timer keeps going
-    $('big-rep-plus').addEventListener('click', () => {
-      const drill = activeSession.drills[currentIndex];
-      const next = (repCounts[currentIndex] || 0) + 1;
-      repCounts[currentIndex] = hasTimer(drill) ? Math.min(999, next) : Math.min(drill.target, next);
-      paintReps();
-    });
-
-    $('big-rep-minus').addEventListener('click', () => {
-      repCounts[currentIndex] = Math.max(0, (repCounts[currentIndex] || 0) - 1);
-      paintReps();
+    // Next (big screen): jump straight into the next drill
+    $('focus-next-btn').addEventListener('click', () => {
+      if (phase !== 'REST') {
+        if (isLastDrill()) return finishWorkout();
+        currentIndex++;
+      }
+      enterDrill();
+      if (phase === 'WORK' && !running) run();
     });
 
     $('workout-prev-btn').addEventListener('click', () => {
@@ -1502,27 +1818,23 @@
     });
 
     $('workout-next-btn').addEventListener('click', () => {
-      if (currentIndex < activeSession.drills.length - 1) {
-        currentIndex++;
-        renderActiveDrill();
-      } else {
-        stopClock();
-        if (elapsedTimer) clearInterval(elapsedTimer);
-        $('summary-title').textContent = activeSession.name;
-        $('summary-drills').textContent = activeSession.drills.length;
-        $('summary-time').textContent = formatMMSS(Math.floor((Date.now() - elapsedStart) / 1000));
-        $('summary-save-btn').classList.toggle('hidden', !sessionModified);
-        showView('view-summary');
-      }
+      if (isLastDrill()) return finishWorkout();
+      currentIndex++;
+      renderActiveDrill();
     });
 
     $('workout-exit-btn').addEventListener('click', () => {
-      stopClock();
+      stopLoop();
+      phase = 'IDLE';
+      setFocus(false);
       if (elapsedTimer) clearInterval(elapsedTimer);
+      keepAwake(false);
       showView('view-home');
     });
 
-    // Swipe Track
+    window.addEventListener('resize', layoutEdge);
+
+    // Swipe Track (Timer page <-> Details page). The edge bar keeps running.
     const swipeTrack = $('swipe-track');
     function updateSwipeDots(idx) {
       $('dot-0').className = idx === 0 ? 'w-5 h-1.5 rounded-full bg-accent transition-all' : 'w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all';
@@ -1545,7 +1857,6 @@
         btn.addEventListener('click', () => {
           if (libraryMode === 'swap') {
             activeSession.drills[currentIndex] = clone(d);
-            repCounts[currentIndex] = 0;
             showToast('Swapped');
           } else {
             activeSession.drills.splice(currentIndex + 1, 0, clone(d));
@@ -1622,6 +1933,105 @@
     generateLabHomeIcon();
     loadAllSessions();
     applyThemeAndSport();
+
+    // =========================================================================
+    // MOVING BACKGROUND: Volt Green contour lines on a slow 60-second loop
+    // =========================================================================
+    (function initContours() {
+      const cv = $('bg-contours');
+      const ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+      if (!ctx) return;
+
+      const LOOP = 60; // seconds for one full, seamless cycle
+      const LEVELS = [-1.8, -1.4, -1.0, -0.6, -0.2, 0.2, 0.6, 1.0, 1.4, 1.8];
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, cell = 16, cols = 0, rows = 0, field = null, lastDraw = -1e9, lastSport = '';
+
+      function size() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cell = Math.max(14, Math.round(Math.max(w, h) / 56));
+        cols = Math.ceil(w / cell) + 1;
+        rows = Math.ceil(h / cell) + 1;
+        field = new Float32Array(cols * rows);
+        lastDraw = -1e9;
+      }
+
+      function draw(seconds) {
+        const a = ((seconds % LOOP) / LOOP) * Math.PI * 2;
+        const k = 6.5 / Math.max(w, h);
+        const sa = Math.sin(a) * 0.9, ca = Math.cos(a) * 0.8;
+
+        // Height map: a few slow overlapping waves. Every term repeats with `a`.
+        for (let j = 0; j < rows; j++) {
+          const v = j * cell * k;
+          for (let i = 0; i < cols; i++) {
+            const u = i * cell * k;
+            field[j * cols + i] =
+              Math.sin(u + sa) * Math.cos(v * 0.9 + ca) +
+              0.7 * Math.sin((u + v) * 0.7 + a) +
+              0.5 * Math.cos(u * 1.3 - v * 0.8 - a + 1.3);
+          }
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        const court = currentSport === 'court';
+        ctx.strokeStyle = court ? 'rgba(178, 228, 0, 0.42)' : 'rgba(206, 255, 0, 0.17)';
+        ctx.lineWidth = court ? 1.3 : 1.1;
+        ctx.beginPath();
+
+        // Trace each height level through the grid (marching squares)
+        for (let j = 0; j < rows - 1; j++) {
+          const y0 = j * cell, y1 = y0 + cell;
+          for (let i = 0; i < cols - 1; i++) {
+            const x0 = i * cell, x1 = x0 + cell;
+            const v0 = field[j * cols + i], v1 = field[j * cols + i + 1];
+            const v3 = field[(j + 1) * cols + i], v2 = field[(j + 1) * cols + i + 1];
+            const mn = Math.min(v0, v1, v2, v3), mx = Math.max(v0, v1, v2, v3);
+            for (let n = 0; n < LEVELS.length; n++) {
+              const L = LEVELS[n];
+              if (L < mn || L >= mx) continue;
+              const idx = (v0 > L ? 1 : 0) | (v1 > L ? 2 : 0) | (v2 > L ? 4 : 0) | (v3 > L ? 8 : 0);
+              if (idx === 0 || idx === 15) continue;
+              const tx = x0 + cell * (L - v0) / (v1 - v0);
+              const ry = y0 + cell * (L - v1) / (v2 - v1);
+              const bx = x0 + cell * (L - v3) / (v2 - v3);
+              const ly = y0 + cell * (L - v0) / (v3 - v0);
+              switch (idx) {
+                case 1: case 14: ctx.moveTo(x0, ly); ctx.lineTo(tx, y0); break;
+                case 2: case 13: ctx.moveTo(tx, y0); ctx.lineTo(x1, ry); break;
+                case 3: case 12: ctx.moveTo(x0, ly); ctx.lineTo(x1, ry); break;
+                case 4: case 11: ctx.moveTo(x1, ry); ctx.lineTo(bx, y1); break;
+                case 6: case 9: ctx.moveTo(tx, y0); ctx.lineTo(bx, y1); break;
+                case 7: case 8: ctx.moveTo(x0, ly); ctx.lineTo(bx, y1); break;
+                case 5: ctx.moveTo(x0, ly); ctx.lineTo(tx, y0); ctx.moveTo(x1, ry); ctx.lineTo(bx, y1); break;
+                case 10: ctx.moveTo(tx, y0); ctx.lineTo(x1, ry); ctx.moveTo(x0, ly); ctx.lineTo(bx, y1); break;
+              }
+            }
+          }
+        }
+        ctx.stroke();
+      }
+
+      function frame(ts) {
+        const sportChanged = lastSport !== currentSport;
+        // ~30 frames a second is plenty for a slow drift and easier on battery
+        if (sportChanged || (!reduceMotion && ts - lastDraw >= 33) || lastDraw < 0) {
+          lastDraw = ts;
+          lastSport = currentSport;
+          draw(reduceMotion ? 12 : ts / 1000);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', size);
+      size();
+      requestAnimationFrame(frame);
+    })();
   </script>
 </body>
 </html>
