@@ -34,18 +34,20 @@
 
       --card-bg: rgba(255, 255, 255, 0.62);
       --card-border: rgba(0, 0, 0, 0.08);
-      --glass-top: rgba(255, 255, 255, 0.88);
-      --glass-bg: rgba(255, 255, 255, 0.46);
+      --glass-top: rgba(255, 255, 255, 0.58);
+      --glass-bg: rgba(255, 255, 255, 0.24);
       --glass-border: rgba(0, 0, 0, 0.10);
       --glass-hi: rgba(255, 255, 255, 0.95);
-      --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
-      --accent-ink: #000000;
+      --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      --btn-ink: #5F7D00;
+      --btn-edge: rgba(150, 195, 0, 0.50);
+      --accent-ink: #5F7D00;
       --accent-text-glow: none;
-      --accent-edge: #C2F000;
-      --accent-fill-top: rgba(206, 255, 0, 0.34);
-      --accent-fill-bottom: rgba(206, 255, 0, 0.16);
-      --accent-inner: rgba(206, 255, 0, 0.35);
-      --accent-shadow: 0 0 0 3px rgba(206, 255, 0, 0.28), 0 8px 22px rgba(140, 190, 0, 0.30);
+      --accent-edge: rgba(150, 200, 0, 0.90);
+      --accent-fill-top: rgba(206, 255, 0, 0.12);
+      --accent-fill-bottom: rgba(206, 255, 0, 0.04);
+      --accent-inner: rgba(206, 255, 0, 0.22);
+      --accent-shadow: 0 0 0 2px rgba(206, 255, 0, 0.20), 0 4px 14px rgba(0, 0, 0, 0.07);
       --header-bg: rgba(255, 255, 255, 0.70);
       --glow-1: rgba(206, 255, 0, 0.30);
       --glow-2: rgba(206, 255, 0, 0.16);
@@ -69,18 +71,20 @@
 
       --card-bg: rgba(255, 255, 255, 0.06);
       --card-border: rgba(255, 255, 255, 0.10);
-      --glass-top: rgba(255, 255, 255, 0.16);
-      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-top: rgba(255, 255, 255, 0.10);
+      --glass-bg: rgba(255, 255, 255, 0.03);
       --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-hi: rgba(255, 255, 255, 0.30);
-      --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      --glass-hi: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.40);
+      --btn-ink: rgba(206, 255, 0, 0.88);
+      --btn-edge: rgba(206, 255, 0, 0.32);
       --accent-ink: #CEFF00;
-      --accent-text-glow: 0 0 14px rgba(206, 255, 0, 0.35);
-      --accent-edge: rgba(206, 255, 0, 0.90);
-      --accent-fill-top: rgba(206, 255, 0, 0.10);
-      --accent-fill-bottom: rgba(206, 255, 0, 0.02);
-      --accent-inner: rgba(206, 255, 0, 0.10);
-      --accent-shadow: 0 0 20px rgba(206, 255, 0, 0.20), 0 8px 24px rgba(0, 0, 0, 0.55);
+      --accent-text-glow: 0 0 10px rgba(206, 255, 0, 0.22);
+      --accent-edge: rgba(206, 255, 0, 0.62);
+      --accent-fill-top: rgba(206, 255, 0, 0.05);
+      --accent-fill-bottom: rgba(206, 255, 0, 0.00);
+      --accent-inner: rgba(206, 255, 0, 0.07);
+      --accent-shadow: 0 0 14px rgba(206, 255, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.40);
       --header-bg: rgba(0, 0, 0, 0.62);
       --glow-1: rgba(206, 255, 0, 0.16);
       --glow-2: rgba(206, 255, 0, 0.08);
@@ -115,7 +119,7 @@
     .text-muted-app { color: var(--text-muted); }
     .bg-accent { background-color: var(--accent); color: var(--accent-text); }
 
-    /* Clear liquid glass with Volt Green edges and lettering
+    /* Clear, lightly fogged glass with subtle Volt Green edges and lettering
        (primary buttons, active pills, toast) */
     .btn-accent {
       background:
@@ -123,13 +127,13 @@
         linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bg) 100%);
       color: var(--accent-ink) !important;
       text-shadow: var(--accent-text-glow);
-      border: 1.5px solid var(--accent-edge);
+      border: 1px solid var(--accent-edge);
       box-shadow:
         inset 0 1px 0 var(--glass-hi),
         inset 0 0 16px var(--accent-inner),
         var(--accent-shadow);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      backdrop-filter: blur(12px) saturate(160%);
       font-weight: 800;
       letter-spacing: -0.01em;
       transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
@@ -218,11 +222,17 @@
     button.bg-surface,
     button.bg-surface-2 {
       background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bg) 100%);
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--btn-edge);
       box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      backdrop-filter: blur(12px) saturate(160%);
     }
+    /* Volt lettering on glass buttons (unselected options stay grey) */
+    button.bg-surface:not(.text-muted-app),
+    button.bg-surface-2:not(.text-muted-app) { color: var(--btn-ink); }
+    /* The white Court Lab screen keeps a black strip behind the status bar;
+       the black Rink Lab screen does not need one */
+    html[data-sport="rink"] body::after { display: none; }
 
     /* Frosted panels: cards, pills, chat bubbles */
     div.bg-surface,
@@ -254,7 +264,7 @@
       transition: opacity 0.3s ease;
     }
     #edge-bar.edge-off { opacity: 0; }
-    #edge-track, #edge-fill { fill: none; stroke-width: 7; }
+    #edge-track, #edge-fill { fill: none; stroke-width: 12; }
     #edge-track { stroke: var(--edge-track); }
     #edge-fill { stroke: var(--edge-fill); stroke-linecap: round; filter: var(--edge-glow); }
     #edge-bar.edge-rest #edge-fill { stroke: var(--text-muted); filter: none; }
@@ -302,7 +312,7 @@
 
     #view-workout.focus #focus-step { display: block; margin-bottom: 4px; }
     #view-workout.focus #focus-controls { display: flex; }
-    #view-workout.focus #wo-head { margin-top: 14px; margin-bottom: 0; }
+    #view-workout.focus #wo-head { margin-top: 26px; margin-bottom: 0; }
     #view-workout.focus #active-drill-title { font-size: 17px; }
     #view-workout.focus #timer-phase-pill { margin-bottom: 4px; }
     #view-workout.focus #timer-subtext { margin-top: 2px; }
@@ -333,7 +343,7 @@
       overflow: hidden;
     }
     /* Keep the page dots clear of the edge bar's rounded corners */
-    #view-workout.focus #wo-dots { padding-left: 34px; padding-right: 34px; margin-bottom: 10px; }
+    #view-workout.focus #wo-dots { padding-left: 38px; padding-right: 38px; margin-bottom: 14px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1531,10 +1541,27 @@
     });
 
     // ---- Edge bar ------------------------------------------------------------
+    // Height of the phone's status bar / notch area (0 in a normal browser tab)
+    function safeTopInset() {
+      try {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+        document.body.appendChild(probe);
+        const v = probe.getBoundingClientRect().height || 0;
+        probe.remove();
+        return v;
+      } catch (e) { return 0; }
+    }
+
+    // The outline hugs the screen edges but its top sits just under the status
+    // bar, so the whole bar is always in clear view.
     function layoutEdge() {
-      const w = window.innerWidth, h = window.innerHeight, i = 5;
+      const w = window.innerWidth, h = window.innerHeight, i = 8;
+      const safe = safeTopInset();
+      const t = safe > 0 ? safe + 6 : i;
       const r = Math.max(8, Math.min(46, w / 5, h / 5));
-      const d = `M ${w / 2} ${i} H ${w - i - r} A ${r} ${r} 0 0 1 ${w - i} ${i + r} V ${h - i - r} A ${r} ${r} 0 0 1 ${w - i - r} ${h - i} H ${i + r} A ${r} ${r} 0 0 1 ${i} ${h - i - r} V ${i + r} A ${r} ${r} 0 0 1 ${i + r} ${i} H ${w / 2}`;
+      const rt = safe > 0 ? Math.min(22, r) : r;
+      const d = `M ${w / 2} ${t} H ${w - i - rt} A ${rt} ${rt} 0 0 1 ${w - i} ${t + rt} V ${h - i - r} A ${r} ${r} 0 0 1 ${w - i - r} ${h - i} H ${i + r} A ${r} ${r} 0 0 1 ${i} ${h - i - r} V ${t + rt} A ${rt} ${rt} 0 0 1 ${i + rt} ${t} H ${w / 2}`;
       $('edge-bar').setAttribute('viewBox', `0 0 ${w} ${h}`);
       $('edge-track').setAttribute('d', d);
       $('edge-fill').setAttribute('d', d);
