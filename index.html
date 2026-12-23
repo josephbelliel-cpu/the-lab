@@ -629,6 +629,13 @@
           </div>
         </div>
         <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">3-2-1 Countdown Beeps</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-set="count:on">On</button>
+            <button data-set="count:off">Off</button>
+          </div>
+        </div>
+        <div>
           <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Edge Bar</p>
           <div class="grid grid-cols-2 gap-2">
             <button data-set="edge:fill">Fills Up</button>
@@ -720,12 +727,13 @@
     const SETTINGS_KEY = 'lab_settings_v1';
     const IDEAS_KEY = 'lab_feature_ideas_v1';
 
-    let settings = { clockMode: 'down', sound: true, edgeMode: 'fill', breakSec: 30 };
+    let settings = { clockMode: 'down', sound: true, edgeMode: 'fill', breakSec: 30, countBeeps: true };
     try {
       const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
       if (savedSettings && typeof savedSettings === 'object') {
         if (savedSettings.clockMode === 'up' || savedSettings.clockMode === 'down') settings.clockMode = savedSettings.clockMode;
         if (typeof savedSettings.sound === 'boolean') settings.sound = savedSettings.sound;
+        if (typeof savedSettings.countBeeps === 'boolean') settings.countBeeps = savedSettings.countBeeps;
         if (savedSettings.edgeMode === 'fill' || savedSettings.edgeMode === 'drain') settings.edgeMode = savedSettings.edgeMode;
         if (Number.isFinite(savedSettings.breakSec) && savedSettings.breakSec >= 0 && savedSettings.breakSec <= 600) settings.breakSec = savedSettings.breakSec;
       }
@@ -1070,6 +1078,7 @@
       document.querySelectorAll('[data-set]').forEach(btn => {
         const [key, val] = btn.dataset.set.split(':');
         const current = key === 'sound' ? (settings.sound ? 'on' : 'off')
+          : key === 'count' ? (settings.countBeeps ? 'on' : 'off')
           : key === 'edge' ? settings.edgeMode
           : key === 'break' ? String(settings.breakSec)
           : settings.clockMode;
@@ -1084,6 +1093,8 @@
         if (key === 'sound') {
           settings.sound = val === 'on';
           if (settings.sound) playBeep(880, 0.12);
+        } else if (key === 'count') {
+          settings.countBeeps = val === 'on';
         } else if (key === 'edge') {
           settings.edgeMode = val;
         } else if (key === 'break') {
@@ -1668,7 +1679,7 @@
         lastTickTs = Date.now();
       } else {
         const rem = Math.ceil(phaseDur - phaseElapsedMs / 1000);
-        if (rem >= 1 && rem <= 3 && rem !== lastBeepSec) {
+        if (settings.countBeeps && rem >= 1 && rem <= 3 && rem !== lastBeepSec) {
           lastBeepSec = rem;
           playBeep(740, 0.07); // 3-2-1 lead-in
         }
