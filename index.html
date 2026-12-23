@@ -34,20 +34,20 @@
 
       --card-bg: rgba(255, 255, 255, 0.62);
       --card-border: rgba(0, 0, 0, 0.08);
-      --glass-top: rgba(255, 255, 255, 0.58);
-      --glass-bg: rgba(255, 255, 255, 0.24);
+      --glass-top: rgba(255, 255, 255, 0.30);
+      --glass-bg: rgba(255, 255, 255, 0.08);
       --glass-border: rgba(0, 0, 0, 0.10);
-      --glass-hi: rgba(255, 255, 255, 0.95);
-      --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      --glass-hi: rgba(255, 255, 255, 0.90);
+      --glass-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
       --btn-ink: #5F7D00;
-      --btn-edge: rgba(150, 195, 0, 0.50);
+      --btn-edge: rgba(150, 195, 0, 0.45);
       --accent-ink: #5F7D00;
       --accent-text-glow: none;
-      --accent-edge: rgba(150, 200, 0, 0.90);
-      --accent-fill-top: rgba(206, 255, 0, 0.12);
-      --accent-fill-bottom: rgba(206, 255, 0, 0.04);
-      --accent-inner: rgba(206, 255, 0, 0.22);
-      --accent-shadow: 0 0 0 2px rgba(206, 255, 0, 0.20), 0 4px 14px rgba(0, 0, 0, 0.07);
+      --accent-edge: rgba(140, 190, 0, 0.95);
+      --accent-fill-top: transparent;
+      --accent-fill-bottom: transparent;
+      --accent-inner: transparent;
+      --accent-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
       --header-bg: rgba(255, 255, 255, 0.70);
       --glow-1: rgba(206, 255, 0, 0.30);
       --glow-2: rgba(206, 255, 0, 0.16);
@@ -71,20 +71,20 @@
 
       --card-bg: rgba(255, 255, 255, 0.06);
       --card-border: rgba(255, 255, 255, 0.10);
-      --glass-top: rgba(255, 255, 255, 0.10);
-      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-top: rgba(255, 255, 255, 0.075);
+      --glass-bg: rgba(255, 255, 255, 0.015);
       --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-hi: rgba(255, 255, 255, 0.22);
-      --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.40);
+      --glass-hi: rgba(255, 255, 255, 0.20);
+      --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
       --btn-ink: rgba(206, 255, 0, 0.88);
-      --btn-edge: rgba(206, 255, 0, 0.32);
+      --btn-edge: rgba(206, 255, 0, 0.30);
       --accent-ink: #CEFF00;
-      --accent-text-glow: 0 0 10px rgba(206, 255, 0, 0.22);
-      --accent-edge: rgba(206, 255, 0, 0.62);
-      --accent-fill-top: rgba(206, 255, 0, 0.05);
-      --accent-fill-bottom: rgba(206, 255, 0, 0.00);
-      --accent-inner: rgba(206, 255, 0, 0.07);
-      --accent-shadow: 0 0 14px rgba(206, 255, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.40);
+      --accent-text-glow: none;
+      --accent-edge: rgba(206, 255, 0, 0.70);
+      --accent-fill-top: transparent;
+      --accent-fill-bottom: transparent;
+      --accent-inner: transparent;
+      --accent-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
       --header-bg: rgba(0, 0, 0, 0.62);
       --glow-1: rgba(206, 255, 0, 0.16);
       --glow-2: rgba(206, 255, 0, 0.08);
@@ -119,7 +119,7 @@
     .text-muted-app { color: var(--text-muted); }
     .bg-accent { background-color: var(--accent); color: var(--accent-text); }
 
-    /* Clear, lightly fogged glass with subtle Volt Green edges and lettering
+    /* See-through glass with a light fog. Volt Green only on the lettering and the thin edge
        (primary buttons, active pills, toast) */
     .btn-accent {
       background:
@@ -132,8 +132,8 @@
         inset 0 1px 0 var(--glass-hi),
         inset 0 0 16px var(--accent-inner),
         var(--accent-shadow);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(3px) saturate(140%);
+      backdrop-filter: blur(3px) saturate(140%);
       font-weight: 800;
       letter-spacing: -0.01em;
       transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
@@ -224,8 +224,8 @@
       background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bg) 100%);
       border: 1px solid var(--btn-edge);
       box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(3px) saturate(140%);
+      backdrop-filter: blur(3px) saturate(140%);
     }
     /* Volt lettering on glass buttons (unselected options stay grey) */
     button.bg-surface:not(.text-muted-app),
@@ -1980,7 +1980,7 @@
     // AUTO-UPDATE: when a newer version has been published, load it right away
     // instead of waiting on the phone's saved copy. Never interrupts a workout.
     // =========================================================================
-    const APP_VERSION = 'Dec 23, 3:12 PM';
+    const APP_VERSION = 'Dec 23, 3:16 PM';
     $('app-version').textContent = 'Version ' + APP_VERSION;
 
     async function checkForUpdate() {
