@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Lab" />
+  <meta name="theme-color" content="#1E2226" />
+  <title>The Lab</title>
+
+  <!-- Inline SVG fallback icon (LAB with Volt Green outline over Gunmetal Grey) -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231E2226'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='64' font-weight='900' letter-spacing='2' fill='%231E2226' stroke='%23CEFF00' stroke-width='5' stroke-linejoin='round'%3ELAB%3C/text%3E%3C/svg%3E" />
+  <!-- Apple Touch Icon dynamically upgraded to 180x180 PNG via canvas on load -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231E2226'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='64' font-weight='900' letter-spacing='2' fill='%231E2226' stroke='%23CEFF00' stroke-width='5' stroke-linejoin='round'%3ELAB%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Court Lab (Basketball) Light Defaults */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F4F4F5;
+      --surface-2: #E4E4E7;
+      --border: #D4D4D8;
+      --text: #000000;
+      --text-muted: #52525B;
+      --accent: #CEFF00;
+      --accent-hover: #BCEB00;
+      --accent-text: #000000;
+    }
+
+    /* Court Lab (Basketball) Dark Mode */
+    html.dark[data-sport="court"] {
+      --bg: #000000;
+      --surface: #111111;
+      --surface-2: #1A1A1A;
+      --border: #262626;
+      --text: #FFFFFF;
+      --text-muted: #A1A1AA;
+      --accent: #CEFF00;
+      --accent-hover: #BCEB00;
+      --accent-text: #000000;
+    }
+
+    /* Rink Lab (Hockey) defaults to Gunmetal Grey & Vegas Gold */
+    html[data-sport="rink"] {
+      --bg: #1E2226;
+      --surface: #2A2F35;
+      --surface-2: #343A40;
+      --border: #3E454C;
+      --text: #FFFFFF;
+      --text-muted: #9BA3AB;
+      --accent: #B4975A;
+      --accent-hover: #A3864A;
+      --accent-text: #000000;
+    }
+
+    /* Rink Lab Light Option */
+    html.light-rink[data-sport="rink"] {
+      --bg: #ECEFF1;
+      --surface: #FFFFFF;
+      --surface-2: #E2E7EB;
+      --border: #CFD6DC;
+      --text: #1E2226;
+      --text-muted: #5A646E;
+      --accent: #B4975A;
+      --accent-hover: #A3864A;
+      --accent-text: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .bg-app { background-color: var(--bg); }
+    .bg-surface { background-color: var(--surface); }
+    .bg-surface-2 { background-color: var(--surface-2); }
+    .border-app { border-color: var(--border); }
+    .text-app { color: var(--text); }
+    .text-muted-app { color: var(--text-muted); }
+    .bg-accent { background-color: var(--accent); color: var(--accent-text); }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-text) !important;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+    .btn-accent:active { transform: scale(0.97); }
+    .btn-accent:disabled { opacity: 0.4; }
+
+    /* Native Horizontal Swipe Carousel (iOS Safari smooth) */
+    .swipe-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .swipe-track::-webkit-scrollbar { display: none; }
+    .swipe-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .hero-metric {
+      font-variant-numeric: tabular-nums;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeIn 0.2s ease-out forwards; }
+
+    /* Timer + rep counter shown together */
+    #rep-display-box.rep-compact { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .rep-compact #big-rep-number { font-size: 56px; }
+    .rep-compact .rep-btn { width: 52px; height: 52px; font-size: 24px; }
+    .rep-compact .rep-mid { min-width: 150px; }
+    .rep-compact #big-rep-label { margin-top: 4px; letter-spacing: 0.14em; }
+
+    .lab-field {
+      width: 100%;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+    .lab-field::placeholder { color: var(--text-muted); opacity: 0.8; }
+    textarea.lab-field { resize: none; line-height: 1.45; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Banner (No alert/confirm used) -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-2.5 rounded-full btn-accent text-xs uppercase tracking-wider shadow-xl">
+    Saved!
+  </div>
+
+  <!-- GLOBAL TOP HEADER (Shown on Home / Premade / Builder) -->
+  <header id="global-header" class="sticky top-0 z-30 bg-app/95 backdrop-blur border-b border-app">
+    <div class="max-w-md w-full mx-auto px-4 pt-3 pb-3 flex flex-col gap-2.5">
+      <!-- App Brand Title -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-black uppercase tracking-[0.14em] leading-none">The Lab</span>
+        </div>
+        <!-- Settings Gear -->
+        <button id="settings-btn" aria-label="Settings" class="w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center active:scale-95 transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+
+      <!-- Segmented Sport Pill Toggle -->
+      <div class="grid grid-cols-2 p-1 rounded-full bg-surface border border-app w-full">
+        <button id="toggle-court" class="px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all text-center">
+          Court Lab
+        </button>
+        <button id="toggle-rink" class="px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all text-center">
+          Rink Lab
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: HOME
+  ========================================================== -->
+  <section id="view-home" class="flex-1 flex flex-col max-w-md w-full mx-auto px-5 py-6">
+    <div class="mt-4 mb-8">
+      <p id="home-kicker" class="text-xs font-bold uppercase tracking-[0.2em] text-muted-app mb-2">Basketball Instructor</p>
+      <h1 id="home-title" class="text-4xl font-black tracking-tight leading-[1.02]">
+        Court Lab.<br />Lock in.
+      </h1>
+    </div>
+
+    <div class="space-y-4 flex-1">
+      <button id="go-premade-btn" class="w-full text-left p-6 rounded-3xl btn-accent shadow-lg flex flex-col justify-between min-h-[156px]">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-[11px] font-black uppercase tracking-[0.18em] opacity-80">Library</span>
+          <span class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-lg font-black">→</span>
+        </div>
+        <div>
+          <h3 class="text-2xl font-black tracking-tight leading-tight">Premade Sessions</h3>
+          <p id="home-session-count" class="text-xs font-bold opacity-80 mt-1">2 saved sessions ready</p>
+        </div>
+      </button>
+
+      <button id="go-builder-btn" class="w-full text-left p-6 rounded-3xl btn-accent shadow-lg flex flex-col justify-between min-h-[156px]">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-[11px] font-black uppercase tracking-[0.18em] opacity-80">Coach Chat</span>
+          <span class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-lg font-black">+</span>
+        </div>
+        <div>
+          <h3 class="text-2xl font-black tracking-tight leading-tight">Build-a-Session</h3>
+          <p class="text-xs font-bold opacity-80 mt-1">Choose time, focus areas &amp; flow together</p>
+        </div>
+      </button>
+    </div>
+
+    <footer class="mt-8 pt-4 border-t border-app flex items-center justify-between text-[11px] text-muted-app font-medium">
+      <span id="home-theme-note">Nike Volt · High Contrast</span>
+      <span>Add to Home Screen ready</span>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       VIEW 2: PREMADE SESSIONS
+  ========================================================== -->
+  <section id="view-premade" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-5 py-5">
+    <div class="flex items-center justify-between pb-4 border-b border-app">
+      <button class="back-home-btn w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-lg active:scale-95 transition">←</button>
+      <h2 class="text-sm font-black uppercase tracking-[0.16em]">Premade Sessions</h2>
+      <div class="w-10"></div>
+    </div>
+
+    <div id="sessions-list" class="flex-1 py-5 space-y-3 overflow-y-auto"></div>
+
+    <div class="pt-3 border-t border-app grid grid-cols-2 gap-2.5">
+      <button id="premade-to-builder-btn" class="w-full py-4 rounded-2xl btn-accent text-xs uppercase tracking-wider">
+        + Build Custom
+      </button>
+      <button id="premade-import-btn" class="w-full py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">
+        Paste Import
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: BUILD-A-SESSION CHAT
+  ========================================================== -->
+  <section id="view-builder" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-4 py-4 h-[calc(100vh-106px)]">
+    <div class="flex items-center justify-between pb-3 border-b border-app shrink-0">
+      <button class="back-home-btn w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-lg active:scale-95 transition">←</button>
+      <div class="text-center">
+        <h2 class="text-sm font-black uppercase tracking-[0.16em]">Build-a-Session</h2>
+        <p id="builder-coach-label" class="text-[10px] font-bold text-muted-app uppercase tracking-widest">The Lab Coach</p>
+      </div>
+      <button id="builder-reset-btn" class="px-3 py-1.5 rounded-full border border-app bg-surface text-[11px] font-bold uppercase tracking-wider">Reset</button>
+    </div>
+
+    <div id="chat-feed" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+    <div id="chat-controls" class="pt-3 border-t border-app shrink-0 space-y-2.5"></div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 4: ACTIVE WORKOUT INSTRUCTOR (WHOOP-STYLE)
+  ========================================================== -->
+  <section id="view-workout" class="hidden min-h-screen flex flex-col max-w-md w-full mx-auto px-4 py-4">
+    <div class="shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <button id="workout-exit-btn" class="w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-base active:scale-95 transition shrink-0">✕</button>
+        <div class="text-center min-w-0 flex-1">
+          <p id="active-session-name" class="text-xs font-black uppercase tracking-[0.14em] truncate">Session</p>
+          <p id="active-elapsed" class="text-[11px] font-semibold text-muted-app tabular-nums">00:00 elapsed</p>
+        </div>
+        <span id="active-step-counter" class="px-3 py-1.5 rounded-full border border-app bg-surface text-xs font-black tabular-nums shrink-0">1 / 13</span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden mt-3">
+        <div id="active-progress-bar" class="h-full bg-accent transition-all duration-300" style="width: 10%"></div>
+      </div>
+    </div>
+
+    <div class="text-center mt-5 mb-2 shrink-0 px-2">
+      <span id="active-category-badge" class="inline-block px-3 py-1 rounded-full bg-surface border border-app text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">
+        CATEGORY
+      </span>
+      <h2 id="active-drill-title" class="text-2xl font-black tracking-tight leading-tight">
+        Drill Title
+      </h2>
+    </div>
+
+    <!-- HUGE DISTANCE-READABLE CENTERPIECE (timer, rep counter, or both) -->
+    <div class="flex-1 flex flex-col items-center justify-center my-3 min-h-[210px]">
+      <!-- Timed Display -->
+      <div id="timer-display-box" class="hidden w-full text-center">
+        <span id="timer-phase-pill" class="inline-block px-3.5 py-1 rounded-full border border-app bg-surface text-xs font-black uppercase tracking-[0.22em] mb-3">
+          WORK
+        </span>
+        <div id="big-clock" class="hero-metric text-[88px] sm:text-[96px] font-black select-none">
+          00:45
+        </div>
+        <p id="timer-subtext" class="text-xs font-bold uppercase tracking-[0.18em] text-muted-app mt-2">
+          45s Work / 20s Rest
+        </p>
+        <div class="flex items-center justify-center gap-3 mt-5">
+          <button id="clock-play-btn" class="px-8 py-3.5 rounded-full btn-accent text-sm uppercase tracking-wider min-w-[140px]">
+            Start
+          </button>
+          <button id="clock-reset-btn" class="px-5 py-3.5 rounded-full border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Rep Display -->
+      <div id="rep-display-box" class="hidden w-full text-center">
+        <div class="flex items-center justify-center gap-6">
+          <button id="big-rep-minus" class="rep-btn w-16 h-16 rounded-full border-2 border-app bg-surface text-3xl font-black flex items-center justify-center active:scale-90 transition select-none">−</button>
+          <div class="rep-mid min-w-[130px]">
+            <div id="big-rep-number" class="hero-metric text-[96px] sm:text-[110px] font-black select-none">10</div>
+            <div id="big-rep-label" class="text-xs font-black uppercase tracking-[0.25em] text-muted-app mt-2">MAKES</div>
+          </div>
+          <button id="big-rep-plus" class="rep-btn w-16 h-16 rounded-full btn-accent text-3xl font-black flex items-center justify-center active:scale-90 transition select-none">+</button>
+        </div>
+        <p id="rep-target-hint" class="text-xs font-bold uppercase tracking-[0.16em] text-muted-app mt-4">
+          Goal: 10 Makes · Tracked: 0
+        </p>
+      </div>
+    </div>
+
+    <!-- SWIPEABLE BOTTOM CARDS -->
+    <div class="shrink-0 mb-3">
+      <div class="flex items-center justify-between px-1 mb-2">
+        <button id="slide-prev-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Description</button>
+        <div class="flex items-center gap-2">
+          <span id="dot-0" class="w-5 h-1.5 rounded-full bg-accent transition-all"></span>
+          <span id="dot-1" class="w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all"></span>
+        </div>
+        <button id="slide-next-btn" class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Live Edit</button>
+      </div>
+
+      <div id="swipe-track" class="swipe-track rounded-3xl border border-app bg-surface">
+        <!-- Slide 1: Description & Cues -->
+        <div class="swipe-slide p-5 min-h-[150px] flex flex-col justify-between">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-1.5">Description &amp; Cues</p>
+            <p id="active-drill-desc" class="text-sm font-medium leading-relaxed"></p>
+          </div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app mt-3">Swipe left to swap or edit →</p>
+        </div>
+
+        <!-- Slide 2: Live Edit / Swap -->
+        <div class="swipe-slide p-4 min-h-[150px] flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">Live Edit / Swap</p>
+            <div class="flex items-center gap-1.5">
+              <button id="live-up-btn" class="px-2.5 py-1 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↑ Up</button>
+              <button id="live-down-btn" class="px-2.5 py-1 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase">↓ Down</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="live-swap-btn" class="py-2.5 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">⇄ Swap</button>
+            <button id="live-add-btn" class="py-2.5 px-3 rounded-xl btn-accent text-xs uppercase tracking-wide">+ Add After</button>
+            <button id="live-remove-btn" class="py-2.5 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">− Remove</button>
+            <button id="live-save-btn" class="py-2.5 px-3 rounded-xl border border-app bg-surface-2 text-xs font-bold uppercase tracking-wide">Save Edits</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="shrink-0 grid grid-cols-3 gap-2.5 pt-2">
+      <button id="workout-prev-btn" class="col-span-1 py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition disabled:opacity-35">← Prev</button>
+      <button id="workout-next-btn" class="col-span-2 py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Next Drill →</button>
+    </nav>
+  </section>
+
+  <!-- =========================================================
+       VIEW 5: COMPLETION SUMMARY
+  ========================================================== -->
+  <section id="view-summary" class="hidden min-h-screen flex flex-col justify-center max-w-md w-full mx-auto px-5 py-8">
+    <div class="rounded-3xl border border-app bg-surface p-7 text-center">
+      <div class="w-16 h-16 rounded-full btn-accent mx-auto flex items-center justify-center text-3xl mb-4">✓</div>
+      <p class="text-[11px] font-black uppercase tracking-[0.22em] text-muted-app">Session Complete</p>
+      <h2 id="summary-title" class="text-3xl font-black tracking-tight mt-1">Workout</h2>
+
+      <div class="grid grid-cols-2 gap-3 my-7">
+        <div class="rounded-2xl border border-app bg-app p-4">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app">Drills</p>
+          <p id="summary-drills" class="text-3xl font-black tabular-nums mt-1">0</p>
+        </div>
+        <div class="rounded-2xl border border-app bg-app p-4">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app">Total Time</p>
+          <p id="summary-time" class="text-3xl font-black tabular-nums mt-1">00:00</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="summary-save-btn" class="hidden w-full py-3.5 rounded-2xl border border-app bg-surface-2 text-xs font-black uppercase tracking-wider">Save Modified Session</button>
+        <button id="summary-home-btn" class="w-full py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Back to Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIBRARY MODAL -->
+  <div id="library-modal" class="fixed inset-0 z-50 hidden">
+    <div id="library-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-app border-t border-app rounded-t-3xl max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-app flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="library-modal-title" class="text-sm font-black uppercase tracking-wider">Swap Drill</h3>
+          <p class="text-xs text-muted-app">Tap any drill from the library</p>
+        </div>
+        <button id="library-close-btn" class="w-9 h-9 rounded-full border border-app bg-surface font-bold">✕</button>
+      </div>
+      <div id="library-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+    <div id="settings-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-app border-t border-app rounded-t-3xl max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-app flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-black uppercase tracking-wider">Settings</h3>
+        <button id="settings-close-btn" class="w-9 h-9 rounded-full border border-app bg-surface font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Clock Mode</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-set="clock:down">Count Down</button>
+            <button data-set="clock:up">Count Up</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Sound Cues</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-set="sound:on">On</button>
+            <button data-set="sound:off">Off</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Theme</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-set="theme:system">System</button>
+            <button data-set="theme:light">Light</button>
+            <button data-set="theme:dark">Dark</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Feature Ideas</p>
+          <textarea id="ideas-text" rows="5" class="lab-field" placeholder="Jot ideas here. They save on this phone as you type."></textarea>
+          <button id="ideas-copy-btn" class="w-full mt-2 py-3.5 rounded-2xl btn-accent text-xs uppercase tracking-wider">Copy All Ideas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASTE IMPORT MODAL -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden">
+    <div id="import-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-app border-t border-app rounded-t-3xl max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-app flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm font-black uppercase tracking-wider">Paste Import</h3>
+          <p class="text-xs text-muted-app">One drill per line: Name | 60s | 10 reps | cue</p>
+        </div>
+        <button id="import-close-btn" class="w-9 h-9 rounded-full border border-app bg-surface font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <input id="import-name" type="text" class="lab-field" placeholder="Name this session..." />
+        <textarea id="import-text" rows="8" class="lab-field" placeholder="Mikan Series | 60s | 20 makes | Stay under rim&#10;Elbow Pull-Ups | 45s | 12 makes | Stop on a dime&#10;&#10;A line with no | becomes the category for the drills under it."></textarea>
+        <p id="import-count" class="text-xs font-bold uppercase tracking-[0.16em] text-muted-app">0 drills found</p>
+        <button id="import-save-btn" class="w-full py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider" disabled>Import &amp; Save</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // =========================================================================
+    // GENERATE 180x180 PNG APPLE TOUCH ICON & FAVICON (Offline Safari Ready)
+    // Solid Gunmetal Grey (#1E2226) + Bold "LAB" with Volt Green (#CEFF00) stroke
+    // =========================================================================
+    function generateLabHomeIcon() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#1E2226';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.font = '900 66px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+
+        ctx.fillStyle = '#1E2226';
+        ctx.strokeStyle = '#CEFF00';
+        ctx.lineWidth = 5;
+
+        ctx.strokeText('LAB', size / 2, size / 2 + 2);
+        ctx.fillText('LAB', size / 2, size / 2 + 2);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        const favLink = document.getElementById('favicon-link');
+        if (appleLink) appleLink.setAttribute('href', dataUrl);
+        if (favLink) {
+          favLink.setAttribute('type', 'image/png');
+          favLink.setAttribute('href', dataUrl);
+        }
+      } catch (e) {
+        // Fallback inline SVG remains active
+      }
+    }
+
+    // =========================================================================
+    // SETTINGS (clock mode + sound) — saved on this device
+    // =========================================================================
+    const THEME_KEY = 'lab_theme_pref_v1';
+    const SETTINGS_KEY = 'lab_settings_v1';
+    const IDEAS_KEY = 'lab_feature_ideas_v1';
+
+    let settings = { clockMode: 'down', sound: true };
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (savedSettings && typeof savedSettings === 'object') {
+        if (savedSettings.clockMode === 'up' || savedSettings.clockMode === 'down') settings.clockMode = savedSettings.clockMode;
+        if (typeof savedSettings.sound === 'boolean') settings.sound = savedSettings.sound;
+      }
+    } catch (e) {}
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // AUDIO CUE (Web Audio API - zero external files)
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.14) {
+      if (!settings.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const ctx = audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // SPORT DATA: COURT LAB (BASKETBALL, 32 drills) & RINK LAB (HOCKEY, 30 drills)
+    // Each drill row: [name, seconds, reps, cue]
+    // =========================================================================
+    function cueToBullets(cue) {
+      return String(cue || '')
+        .split(/,\s*/)
+        .filter(Boolean)
+        .map(p => '• ' + p.charAt(0).toUpperCase() + p.slice(1))
+        .join('\n');
+    }
+
+    function buildSport(prefix, warmup, groups) {
+      const library = [warmup];
+      const focusOptions = [];
+      const pools = {};
+      groups.forEach((g, gi) => {
+        const key = 'g' + gi;
+        focusOptions.push({ key, label: g.label });
+        pools[key] = [];
+        g.drills.forEach((d, di) => {
+          const id = `${prefix}-${gi}-${di}`;
+          library.push({
+            id,
+            title: d[0],
+            category: g.badge,
+            type: 'both',
+            workSec: d[1],
+            restSec: 0,
+            target: d[2],
+            unit: g.unit,
+            description: cueToBullets(d[3])
+          });
+          pools[key].push(id);
+        });
+      });
+      return { library, focusOptions, pools };
+    }
+
+    const COURT_GROUPS = [
+      { label: 'Rim Finishing', badge: 'RIM FINISHING', unit: 'MAKES', drills: [
+        ['Mikan Series (Inside/Reverse)', 60, 20, 'Stay under rim, fast lift'],
+        ['Contact Bump Layups', 60, 12, 'Shoulder first, finish high'],
+        ['Euro-Step Finishes', 60, 12, 'Sell outside, long second step'],
+        ['Floater Touch Ladder', 60, 15, 'High arc, soft release'],
+        ['Off-Hand Reverse Layups', 60, 14, 'Protect ball on baseline'],
+        ['Hop-Gather Power Finishes', 60, 12, 'Two feet, chin the ball']
+      ] },
+      { label: 'Catch & Shoot', badge: 'CATCH & SHOOT', unit: 'MAKES', drills: [
+        ['Corner Relocation 3s', 60, 12, 'Hop into balance, high follow-through'],
+        ['Wing Sprint-to-Slot C&S', 60, 10, 'Sprint hard, load early'],
+        ['High-Low Pin-Down 3s', 60, 12, 'Seal, turn, quick lift'],
+        ['1-Dribble Escape 3s', 60, 10, 'Tight gather, no dip drift'],
+        ['Top-of-Key Flare 3s', 60, 12, 'Screen read, square shoulders'],
+        ['Shot-Fake Side-Step 3s', 60, 10, 'Sell the fake, slide and reset feet']
+      ] },
+      { label: 'Handle', badge: 'HANDLE', unit: 'REPS', drills: [
+        ['Pound-Cross-Between Combo', 45, 16, 'Low waist, eyes up'],
+        ['Figure-8 Stationary Speed', 45, 12, 'Fingertips only, zero bounce drift'],
+        ['In-and-Out Snap Series', 45, 16, 'Sell drive, crisp pocket'],
+        ['Two-Ball Alternating Pound', 45, 20, 'Match tempo, stay athletic'],
+        ['Behind-the-Back Chain', 45, 14, 'Tight hip wrap, quick exit']
+      ] },
+      { label: 'Handle in Stride', badge: 'HANDLE IN STRIDE', unit: 'REPS', drills: [
+        ['Full-Court Speed Dribble Weaves', 60, 6, 'Push out front, no gather'],
+        ['Transition Stop-and-Go', 60, 8, 'Hard decel, instant burst'],
+        ['Sprint-to-Hesitation Lane Runs', 60, 8, 'Dead feet on hesi, explode'],
+        ['Baseline-to-Wing Change of Pace', 60, 8, 'Protect with off-arm'],
+        ['Half-Court Retreat Dribble Attacks', 60, 8, 'Back out two dribbles, re-attack hard']
+      ] },
+      { label: 'Shiftiness & Agility', badge: 'SHIFTINESS & AGILITY', unit: 'REPS', drills: [
+        ['Cone Snake Rejections', 60, 10, 'Low shin angle, sharp cut'],
+        ['Reject-to-Between-to-Cross', 60, 12, 'Snap hips, stay narrow'],
+        ['Double-Cross Decel Series', 60, 12, 'Drop weight, re-accelerate'],
+        ['Tag-Up Spin Escapes', 60, 10, 'Tight pivot, keep dribble alive'],
+        ['Hesi-Jab Lateral Bursts', 60, 10, 'Freeze feet, push off outside foot']
+      ] },
+      { label: 'Mid-Range Shooting', badge: 'MID-RANGE', unit: 'MAKES', drills: [
+        ['Elbow Pull-Up Series', 60, 12, 'Stop on a dime, elevate'],
+        ['Baseline Fadeaways', 60, 10, 'Balanced kick, soft arc'],
+        ['Free-Throw-Line Reject Jumper', 60, 12, 'One power dribble, rise'],
+        ['Drag-Screen Mid-Range', 60, 12, 'Read defender hip, pull'],
+        ['Short-Corner Turnaround', 60, 12, 'Clean shoulder fake, smooth shot']
+      ] }
+    ];
+
+    const RINK_GROUPS = [
+      { label: 'Stickhandling', badge: 'STICKHANDLING', unit: 'REPS', drills: [
+        ['Figure-8 Forehand/Backhand', 45, 20, 'Soft top hand, eyes up'],
+        ['Wide-to-Narrow Tempo Ladder', 45, 16, 'Roll wrists, quiet blade'],
+        ['One-Hand Bottom-Hand Control', 45, 12, 'Cup puck, stay balanced'],
+        ['Cross-Body Roll Transitions', 45, 14, 'Snap across midline'],
+        ['Micro-Touch Speed Burst', 45, 18, 'Fast taps, zero puck hop']
+      ] },
+      { label: 'Quick Release', badge: 'QUICK RELEASE', unit: 'SHOTS', drills: [
+        ['Slot Snap-Shot Snapbacks', 60, 15, 'Weight transfer, toe drag load'],
+        ['Catch-and-Snap Corners', 60, 15, 'Pre-load hands, quick snap'],
+        ['Backhand Roof Snap', 60, 12, 'Low hands, lift through crease'],
+        ['Off-Foot Quick Wrist Release', 60, 14, 'Core tight, snap early'],
+        ['High-Slot Fake-to-Release', 60, 12, 'Sell pass, whip release']
+      ] },
+      { label: 'Tight-Space Puck Protection', badge: 'PUCK PROTECTION', unit: 'REPS', drills: [
+        ['Boxed-In Shield Pivots', 60, 12, 'Back to pressure, roll hips'],
+        ['Mohawks Around Puck', 60, 10, 'Edges locked, keep puck outside'],
+        ['Toe-Drag-to-Protect Escapes', 60, 14, 'Pull tight, body between'],
+        ['Board-Battle Wall Escapes', 60, 10, 'Strong bottom hand, exit fast'],
+        ['Spin-Out Puck Shields', 60, 12, 'Tight radius, head up']
+      ] },
+      { label: 'Edge Agility & Footwork', badge: 'EDGES & FOOTWORK', unit: 'REPS', drills: [
+        ['C-Cut Acceleration Ladders', 45, 10, 'Deep knee bend, full extension'],
+        ['Crossover Figure-Eights', 60, 8, 'Push under, stay stacked'],
+        ['Quick T-Push Transitions', 45, 12, 'Snap hips, square chest'],
+        ['Inside/Outside Edge Slalom', 60, 10, 'Clean carve, no skidding'],
+        ['Stop-Start Pivot Bursts', 60, 10, 'Low stance, explosive first step']
+      ] },
+      { label: 'Stickhandling + Rebounder', badge: 'REBOUNDER', unit: 'REPS', drills: [
+        ['One-Timer Rebounder Bank Series', 60, 16, 'Square blade, transfer weight'],
+        ['Pass-Receive-Quick-Handle Loop', 60, 14, 'Cushion rebound, reset fast'],
+        ['Backhand Rebounder Feeds', 60, 12, 'Soft hands, instant return'],
+        ['Lateral Rebounder-to-Snap', 60, 14, 'Move feet, release on arrival'],
+        ['Double-Tap Rebounder Control', 60, 12, 'Keep puck flat, controlled pace']
+      ] },
+      { label: 'Shooting with Movement', badge: 'SHOOTING + MOVEMENT', unit: 'SHOTS', drills: [
+        ['Lateral Glide-to-Wrist Shot', 60, 12, 'Load outside leg, snap'],
+        ['Curl-and-Drag Top-Shelf Shot', 60, 12, 'Pull in motion, release late'],
+        ['Wide-Drive Cut-In Release', 60, 12, 'Beat defender angle, shoot'],
+        ['Stride-to-Snap Transition', 60, 12, 'No glide pause, quick transfer'],
+        ['Attack-Triangle Slot Shots', 60, 12, 'Change angle, pick corners']
+      ] }
+    ];
+
+    const SPORT_DATA = {
+      court: Object.assign({
+        name: 'Court Lab',
+        kicker: 'Basketball Instructor',
+        themeNote: 'Nike Volt · High Contrast',
+        storageKey: 'lab_court_sessions_v1',
+        defaults: [
+          {
+            id: 'court-full-mix-v2',
+            name: 'Full Court Mix',
+            durationLabel: '35 min',
+            drillIds: ['c-wu', 'c-0-0', 'c-1-0', 'c-2-0', 'c-3-0', 'c-4-0', 'c-5-0', 'c-0-2', 'c-1-1', 'c-2-2', 'c-3-1', 'c-4-1', 'c-5-1']
+          },
+          {
+            id: 'court-shooter-v2',
+            name: "Shooter's Tune-Up",
+            durationLabel: '20 min',
+            drillIds: ['c-wu', 'c-1-0', 'c-5-0', 'c-1-2', 'c-5-2', 'c-1-3', 'c-5-1']
+          },
+          {
+            id: 'court-handle-finish-v2',
+            name: 'Handle & Finish',
+            durationLabel: '25 min',
+            drillIds: ['c-wu', 'c-2-0', 'c-0-1', 'c-2-2', 'c-4-0', 'c-0-3', 'c-3-2', 'c-0-4']
+          }
+        ]
+      }, buildSport('c',
+        { id: 'c-wu', title: 'Warm-Up & Mobility', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, description: '• Jogging, high knees, butt kicks\n• Lunges with twist & defensive slides baseline-to-baseline.' },
+        COURT_GROUPS)),
+      rink: Object.assign({
+        name: 'Rink Lab',
+        kicker: 'Hockey Instructor',
+        themeNote: 'Gunmetal & Vegas Gold',
+        storageKey: 'lab_rink_sessions_v1',
+        defaults: [
+          {
+            id: 'rink-stick-puck-v2',
+            name: 'Stick & Puck Mix',
+            durationLabel: '35 min',
+            drillIds: ['r-wu', 'r-0-0', 'r-3-0', 'r-1-0', 'r-2-0', 'r-5-0', 'r-3-1', 'r-0-1', 'r-1-1', 'r-2-2', 'r-5-1', 'r-3-4', 'r-5-4']
+          },
+          {
+            id: 'rink-garage-v2',
+            name: 'Garage Hands (Off-Ice)',
+            durationLabel: '20 min',
+            drillIds: ['r-0-0', 'r-0-1', 'r-4-1', 'r-0-4', 'r-4-0', 'r-1-1', 'r-4-4', 'r-1-0']
+          },
+          {
+            id: 'rink-edges-shots-v2',
+            name: 'Edges & Shots',
+            durationLabel: '25 min',
+            drillIds: ['r-wu', 'r-3-0', 'r-3-1', 'r-5-0', 'r-3-3', 'r-5-2', 'r-3-4', 'r-5-3']
+          }
+        ]
+      }, buildSport('r',
+        { id: 'r-wu', title: 'Ice Warm-Up & Inside Edges', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, description: '• Long strides, C-cuts forward and backward\n• Get low in your knee bend and feel both edges.' },
+        RINK_GROUPS))
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let currentSport = localStorage.getItem('lab_active_sport_v1') || 'court';
+    if (!SPORT_DATA[currentSport]) currentSport = 'court';
+    let currentThemePref = localStorage.getItem(THEME_KEY) || 'system';
+    if (!['system', 'light', 'dark'].includes(currentThemePref)) currentThemePref = 'system';
+    let sessionsBySport = { court: [], rink: [] };
+
+    let activeSession = null;
+    let sessionModified = false;
+    let currentIndex = 0;
+    let repCounts = {};
+    let elapsedStart = 0;
+    let elapsedTimer = null;
+
+    let clockPhase = 'WORK';
+    let clockRemaining = 45;
+    let clockInterval = null;
+    let clockRunning = false;
+
+    let libraryMode = 'swap';
+    let builderStep = 0;
+    let builderData = { time: null, areas: [], generatedDrills: [] };
+
+    const $ = id => document.getElementById(id);
+    const clone = obj => JSON.parse(JSON.stringify(obj));
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Works for old saved drills (timer OR reps) and new ones (both)
+    const hasTimer = d => Number(d.workSec) > 0;
+    const hasReps = d => Number(d.target) > 0;
+
+    function drillMeta(d) {
+      const parts = [];
+      if (hasTimer(d)) parts.push(d.workSec + 's');
+      if (hasReps(d)) parts.push(d.target + ' ' + (d.unit || 'REPS'));
+      return parts.join(' · ');
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 1900);
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function showView(viewId) {
+      ['view-home', 'view-premade', 'view-builder', 'view-workout', 'view-summary'].forEach(id => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+      $('global-header').classList.toggle('hidden', viewId === 'view-workout' || viewId === 'view-summary');
+    }
+
+    // =========================================================================
+    // THEME & SPORT SWITCHING
+    // =========================================================================
+    function applyThemeAndSport() {
+      const html = document.documentElement;
+      html.setAttribute('data-sport', currentSport);
+      localStorage.setItem('lab_active_sport_v1', currentSport);
+
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = currentThemePref === 'dark' || (currentThemePref === 'system' && prefersDark);
+
+      html.classList.toggle('dark', currentSport === 'court' && isDark);
+      html.classList.toggle('light-rink', currentSport === 'rink' && currentThemePref === 'light');
+
+      // Update Segmented Toggle
+      const isCourt = currentSport === 'court';
+      $('toggle-court').className = isCourt
+        ? 'px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider btn-accent text-center'
+        : 'px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider text-muted-app text-center';
+      $('toggle-rink').className = !isCourt
+        ? 'px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider btn-accent text-center'
+        : 'px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider text-muted-app text-center';
+
+      // Update Home Copy
+      const sd = SPORT_DATA[currentSport];
+      $('home-kicker').textContent = sd.kicker;
+      $('home-title').innerHTML = `${sd.name}.<br />Lock in.`;
+      $('home-theme-note').textContent = sd.themeNote;
+      updateHomeCount();
+    }
+
+    $('toggle-court').addEventListener('click', () => {
+      if (currentSport === 'court') return;
+      currentSport = 'court';
+      applyThemeAndSport();
+      if (!$('view-premade').classList.contains('hidden')) renderPremadeSessions();
+      if (!$('view-builder').classList.contains('hidden')) resetBuilder();
+    });
+
+    $('toggle-rink').addEventListener('click', () => {
+      if (currentSport === 'rink') return;
+      currentSport = 'rink';
+      applyThemeAndSport();
+      if (!$('view-premade').classList.contains('hidden')) renderPremadeSessions();
+      if (!$('view-builder').classList.contains('hidden')) resetBuilder();
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (currentThemePref === 'system') applyThemeAndSport();
+    });
+
+    // =========================================================================
+    // SETTINGS MODAL (clock mode, sound, theme, feature ideas)
+    // =========================================================================
+    function renderSettings() {
+      document.querySelectorAll('[data-set]').forEach(btn => {
+        const [key, val] = btn.dataset.set.split(':');
+        const current = key === 'theme' ? currentThemePref
+          : key === 'sound' ? (settings.sound ? 'on' : 'off')
+          : settings.clockMode;
+        btn.className = 'py-3 rounded-xl text-xs font-black uppercase tracking-wider transition '
+          + (current === val ? 'btn-accent' : 'border border-app bg-surface text-muted-app');
+      });
+    }
+
+    document.querySelectorAll('[data-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [key, val] = btn.dataset.set.split(':');
+        if (key === 'theme') {
+          currentThemePref = val;
+          localStorage.setItem(THEME_KEY, val);
+          applyThemeAndSport();
+        } else if (key === 'sound') {
+          settings.sound = val === 'on';
+          saveSettings();
+          if (settings.sound) playBeep(880, 0.12);
+        } else {
+          settings.clockMode = val;
+          saveSettings();
+        }
+        renderSettings();
+      });
+    });
+
+    $('settings-btn').addEventListener('click', () => {
+      try { $('ideas-text').value = localStorage.getItem(IDEAS_KEY) || ''; } catch (e) {}
+      renderSettings();
+      $('settings-modal').classList.remove('hidden');
+    });
+    $('settings-close-btn').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+    $('settings-backdrop').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+
+    $('ideas-text').addEventListener('input', () => {
+      try { localStorage.setItem(IDEAS_KEY, $('ideas-text').value); } catch (e) {}
+    });
+
+    $('ideas-copy-btn').addEventListener('click', () => {
+      const text = $('ideas-text').value;
+      if (!text.trim()) return showToast('Nothing to copy yet');
+      const fallback = () => {
+        try {
+          $('ideas-text').focus();
+          $('ideas-text').select();
+          document.execCommand('copy');
+          showToast('Ideas Copied');
+        } catch (e) {
+          showToast('Select the text and copy it');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Ideas Copied'), fallback);
+      } else {
+        fallback();
+      }
+    });
+
+    // =========================================================================
+    // STORAGE (Separate keys for Court Lab and Rink Lab)
+    // Saved sessions are never rewritten; new built-in sessions are only added.
+    // =========================================================================
+    function hydrateDefaults(sport) {
+      const sd = SPORT_DATA[sport];
+      return sd.defaults.map(d => ({
+        id: d.id,
+        name: d.name,
+        isDefault: true,
+        durationLabel: d.durationLabel,
+        drills: d.drillIds.map(id => sd.library.find(x => x.id === id)).filter(Boolean).map(clone)
+      }));
+    }
+
+    function loadAllSessions() {
+      ['court', 'rink'].forEach(sport => {
+        let existing = [];
+        try {
+          const raw = localStorage.getItem(SPORT_DATA[sport].storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              existing = parsed.filter(s => s && Array.isArray(s.drills) && s.drills.length);
+            }
+          }
+        } catch (e) {}
+
+        const missing = hydrateDefaults(sport).filter(d => !existing.some(s => s.id === d.id));
+        sessionsBySport[sport] = existing.concat(missing);
+        if (missing.length) saveSportSessions(sport);
+      });
+    }
+
+    function saveSportSessions(sport = currentSport) {
+      try {
+        localStorage.setItem(SPORT_DATA[sport].storageKey, JSON.stringify(sessionsBySport[sport]));
+      } catch (e) {}
+      if (sport === currentSport) updateHomeCount();
+    }
+
+    function updateHomeCount() {
+      const count = (sessionsBySport[currentSport] || []).length;
+      $('home-session-count').textContent = `${count} saved ${count === 1 ? 'session' : 'sessions'} ready`;
+    }
+
+    // =========================================================================
+    // PREMADE SESSIONS
+    // =========================================================================
+    function renderPremadeSessions() {
+      const list = $('sessions-list');
+      list.innerHTML = '';
+      const arr = sessionsBySport[currentSport];
+
+      arr.forEach(sess => {
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl border border-app bg-surface p-5 flex flex-col gap-3 animate-in';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-[0.18em] text-muted-app">${sess.isDefault ? 'Default' : 'Custom Saved'}</span>
+              <h3 class="text-xl font-black tracking-tight mt-0.5">${esc(sess.name)}</h3>
+              <p class="text-xs font-semibold text-muted-app mt-0.5">${sess.drills.length} drills${sess.durationLabel ? ' · ' + esc(sess.durationLabel) : ''}</p>
+            </div>
+            ${!sess.isDefault ? `<button data-del="${esc(sess.id)}" class="del-sess-btn w-9 h-9 rounded-full border border-app bg-surface-2 text-xs font-bold shrink-0">✕</button>` : ''}
+          </div>
+          <button data-start="${esc(sess.id)}" class="start-sess-btn w-full py-3.5 rounded-2xl btn-accent text-xs uppercase tracking-wider">Start Session →</button>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('.start-sess-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = arr.find(x => x.id === btn.dataset.start);
+          if (s) startWorkout(s);
+        });
+      });
+
+      list.querySelectorAll('.del-sess-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sessionsBySport[currentSport] = arr.filter(x => x.id !== btn.dataset.del);
+          saveSportSessions();
+          renderPremadeSessions();
+          showToast('Deleted');
+        });
+      });
+    }
+
+    // =========================================================================
+    // PASTE IMPORT  —  Drill Name | 60s | 10 reps | cue
+    // =========================================================================
+    function parseImport(text) {
+      const drills = [];
+      let category = 'CUSTOM';
+      const stamp = Date.now();
+
+      String(text || '').split(/\r?\n/).forEach(raw => {
+        const line = raw.replace(/^\s*(?:[*\-•·]+|\d+[.)])\s*/, '').trim();
+        if (!line) return;
+
+        // A line with no "|" names the category for the drills under it
+        if (!line.includes('|')) {
+          const c = line.replace(/[:：]\s*$/, '').trim();
+          if (c && c.length <= 48) category = c.toUpperCase();
+          return;
+        }
+
+        const parts = line.split('|').map(s => s.trim());
+        const title = parts[0];
+        if (!title) return;
+
+        let sec = 0, reps = 0, unit = 'REPS', sawNumber = false;
+        const cueParts = [];
+        parts.slice(1).forEach(p => {
+          if (!p) return;
+          let m;
+          if ((m = p.match(/^(\d+)\s*(?:s|sec|secs|second|seconds)$/i))) { sec = +m[1]; sawNumber = true; }
+          else if ((m = p.match(/^(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)$/i))) { sec = Math.round(+m[1] * 60); sawNumber = true; }
+          else if ((m = p.match(/^(\d+):(\d{2})$/))) { sec = +m[1] * 60 + +m[2]; sawNumber = true; }
+          else if (!reps && (m = p.match(/^(\d+)\s*x?\s*([a-z][a-z \-]{0,13})$/i))) { reps = +m[1]; unit = m[2].trim().toUpperCase(); sawNumber = true; }
+          else if ((m = p.match(/^(\d+)$/))) {
+            if (!sec) sec = +m[1]; else if (!reps) reps = +m[1];
+            sawNumber = true;
+          }
+          else cueParts.push(p);
+        });
+
+        if (!sawNumber) return; // header rows like "Name | Seconds | Reps | Cue"
+        sec = Math.min(3600, sec);
+        reps = Math.min(999, reps);
+        if (!sec && !reps) sec = 60;
+
+        drills.push({
+          id: `imp-${stamp}-${drills.length}`,
+          title: title.slice(0, 80),
+          category: category.slice(0, 40),
+          type: sec && reps ? 'both' : sec ? 'timed' : 'reps',
+          workSec: sec,
+          restSec: 0,
+          target: reps,
+          unit,
+          description: cueToBullets(cueParts.join(', '))
+        });
+      });
+
+      return drills;
+    }
+
+    function refreshImportCount() {
+      const n = parseImport($('import-text').value).length;
+      $('import-count').textContent = `${n} ${n === 1 ? 'drill' : 'drills'} found`;
+      $('import-save-btn').disabled = n === 0;
+    }
+
+    $('premade-import-btn').addEventListener('click', () => {
+      refreshImportCount();
+      $('import-modal').classList.remove('hidden');
+    });
+    $('import-close-btn').addEventListener('click', () => $('import-modal').classList.add('hidden'));
+    $('import-backdrop').addEventListener('click', () => $('import-modal').classList.add('hidden'));
+    $('import-text').addEventListener('input', refreshImportCount);
+
+    $('import-save-btn').addEventListener('click', () => {
+      const drills = parseImport($('import-text').value);
+      if (!drills.length) return showToast('No drills found');
+      const totalSec = drills.reduce((sum, d) => sum + (d.workSec || 90) + 45, 0);
+      const newSess = {
+        id: `${currentSport}-import-${Date.now()}`,
+        name: $('import-name').value.trim() || 'Imported Session',
+        isDefault: false,
+        durationLabel: `~${Math.max(1, Math.round(totalSec / 60))} min`,
+        drills
+      };
+      sessionsBySport[currentSport].unshift(newSess);
+      saveSportSessions();
+      $('import-text').value = '';
+      $('import-name').value = '';
+      $('import-modal').classList.add('hidden');
+      renderPremadeSessions();
+      showToast(`Imported ${drills.length} ${drills.length === 1 ? 'drill' : 'drills'}`);
+    });
+
+    // =========================================================================
+    // BUILD-A-SESSION CHAT
+    // =========================================================================
+    function addChatMsg(sender, html) {
+      const feed = $('chat-feed');
+      const wrap = document.createElement('div');
+      wrap.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} animate-in`;
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'max-w-[82%] px-4 py-2.5 rounded-2xl rounded-tr-sm btn-accent text-sm font-bold'
+        : 'max-w-[90%] px-4 py-3 rounded-2xl rounded-tl-sm border border-app bg-surface text-sm font-medium leading-relaxed';
+      bubble.innerHTML = html;
+      wrap.appendChild(bubble);
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function resetBuilder() {
+      builderStep = 0;
+      builderData = { time: null, areas: [], generatedDrills: [] };
+      $('chat-feed').innerHTML = '';
+      $('chat-controls').innerHTML = '';
+      $('builder-coach-label').textContent = `${SPORT_DATA[currentSport].name} Coach`;
+      askBuilderStep();
+    }
+
+    function askBuilderStep() {
+      const controls = $('chat-controls');
+      controls.innerHTML = '';
+      const sd = SPORT_DATA[currentSport];
+
+      if (builderStep === 0) {
+        addChatMsg('coach', `Let's build your <strong>${sd.name}</strong> session. <strong>How much time do you have?</strong>`);
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-4 gap-2';
+        ['20 min', '30 min', '45 min', '60 min'].forEach(t => {
+          const btn = document.createElement('button');
+          btn.className = 'py-3 rounded-2xl btn-accent text-xs uppercase';
+          btn.textContent = t;
+          btn.addEventListener('click', () => {
+            builderData.time = t;
+            addChatMsg('user', t);
+            builderStep = 1;
+            askBuilderStep();
+          });
+          row.appendChild(btn);
+        });
+        controls.appendChild(row);
+      } else if (builderStep === 1) {
+        addChatMsg('coach', 'Got it. <strong>What areas do you want to focus on?</strong> Tap one or more.');
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2';
+        const confirmBtn = document.createElement('button');
+        confirmBtn.className = 'w-full py-3.5 rounded-2xl btn-accent text-xs uppercase tracking-wider mt-1';
+        confirmBtn.textContent = 'Generate Workout →';
+        confirmBtn.disabled = true;
+
+        sd.focusOptions.forEach(opt => {
+          const pill = document.createElement('button');
+          pill.className = 'px-3.5 py-2 rounded-full border border-app bg-surface text-xs font-bold transition';
+          pill.textContent = opt.label;
+          pill.addEventListener('click', () => {
+            const idx = builderData.areas.indexOf(opt.key);
+            if (idx >= 0) {
+              builderData.areas.splice(idx, 1);
+              pill.className = 'px-3.5 py-2 rounded-full border border-app bg-surface text-xs font-bold transition';
+            } else {
+              builderData.areas.push(opt.key);
+              pill.className = 'px-3.5 py-2 rounded-full btn-accent text-xs font-bold transition';
+            }
+            confirmBtn.disabled = builderData.areas.length === 0;
+          });
+          grid.appendChild(pill);
+        });
+
+        confirmBtn.addEventListener('click', () => {
+          const labels = builderData.areas.map(k => sd.focusOptions.find(o => o.key === k).label).join(', ');
+          addChatMsg('user', esc(labels));
+          generateCustomPlan();
+        });
+
+        controls.appendChild(grid);
+        controls.appendChild(confirmBtn);
+      }
+    }
+
+    // Random, balanced pick: shuffles each focus area, then deals one drill
+    // per area in turn so every area gets an even share and no two runs match.
+    function generateCustomPlan() {
+      const sd = SPORT_DATA[currentSport];
+      const maxMap = { '20 min': 7, '30 min': 11, '45 min': 16, '60 min': 21 };
+      const maxDrills = maxMap[builderData.time] || 11;
+      const picked = [clone(sd.library[0])];
+
+      const areas = shuffle(builderData.areas.slice());
+      const queues = {};
+      let guard = 0;
+      while (picked.length < maxDrills && guard++ < 200) {
+        for (const key of areas) {
+          if (picked.length >= maxDrills) break;
+          const pool = sd.pools[key] || [];
+          if (!pool.length) continue;
+          if (!queues[key] || !queues[key].length) queues[key] = shuffle(pool.slice());
+          let id = queues[key].shift();
+          if (picked[picked.length - 1].id === id && queues[key].length) {
+            queues[key].push(id);
+            id = queues[key].shift();
+          }
+          const drill = sd.library.find(d => d.id === id);
+          if (drill) picked.push(clone(drill));
+        }
+      }
+
+      builderData.generatedDrills = picked;
+      const previewHtml = picked.map((d, i) => `
+        <div class="flex items-center justify-between py-1.5 border-b border-app last:border-0">
+          <div class="min-w-0">
+            <p class="text-xs font-black truncate">${i + 1}. ${esc(d.title)}</p>
+            <p class="text-[10px] text-muted-app uppercase font-bold">${esc(d.category)} · ${esc(drillMeta(d))}</p>
+          </div>
+        </div>
+      `).join('');
+
+      addChatMsg('coach', `<p class="font-bold mb-2">Your ${esc(builderData.time)} plan (${picked.length} drills):</p><div class="bg-app rounded-xl border border-app p-2.5">${previewHtml}</div>`);
+
+      const controls = $('chat-controls');
+      const keptName = $('builder-name-input') ? $('builder-name-input').value : '';
+      controls.innerHTML = `
+        <input id="builder-name-input" type="text" placeholder="Name this session..." class="lab-field" />
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="builder-remix-btn" class="col-span-1 py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">↻ Remix</button>
+          <button id="builder-save-start-btn" class="col-span-2 py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Save &amp; Start</button>
+        </div>
+      `;
+      $('builder-name-input').value = keptName;
+
+      $('builder-remix-btn').addEventListener('click', () => {
+        addChatMsg('user', 'Remix');
+        generateCustomPlan();
+      });
+
+      $('builder-save-start-btn').addEventListener('click', () => {
+        const name = $('builder-name-input').value.trim() || `Custom ${builderData.time}`;
+        const newSess = {
+          id: `${currentSport}-custom-${Date.now()}`,
+          name,
+          isDefault: false,
+          durationLabel: builderData.time,
+          drills: clone(builderData.generatedDrills)
+        };
+        sessionsBySport[currentSport].unshift(newSess);
+        saveSportSessions();
+        showToast('Saved to Premade Sessions');
+        startWorkout(newSess);
+      });
+    }
+
+    // =========================================================================
+    // ACTIVE WORKOUT INSTRUCTOR
+    // =========================================================================
+    function startWorkout(session) {
+      activeSession = clone(session);
+      sessionModified = false;
+      currentIndex = 0;
+      repCounts = {};
+      elapsedStart = Date.now();
+      if (elapsedTimer) clearInterval(elapsedTimer);
+      $('active-elapsed').textContent = '00:00 elapsed';
+      elapsedTimer = setInterval(() => {
+        $('active-elapsed').textContent = `${formatMMSS(Math.floor((Date.now() - elapsedStart) / 1000))} elapsed`;
+      }, 1000);
+
+      showView('view-workout');
+      renderActiveDrill();
+      $('swipe-track').scrollTo({ left: 0, behavior: 'auto' });
+      updateSwipeDots(0);
+    }
+
+    function stopClock() {
+      clockRunning = false;
+      if (clockInterval) {
+        clearInterval(clockInterval);
+        clockInterval = null;
+      }
+      $('clock-play-btn').textContent = 'Start';
+    }
+
+    // Count Down shows time left; Count Up shows time elapsed toward the goal
+    function paintClock() {
+      const drill = activeSession.drills[currentIndex];
+      const total = clockPhase === 'REST' ? Number(drill.restSec) || 0 : Number(drill.workSec) || 0;
+      const value = settings.clockMode === 'up' ? Math.max(0, total - clockRemaining) : Math.max(0, clockRemaining);
+      $('big-clock').textContent = formatMMSS(value);
+    }
+
+    function paintReps() {
+      const drill = activeSession.drills[currentIndex];
+      if (!hasReps(drill)) return;
+      const tracked = repCounts[currentIndex] || 0;
+      const unit = drill.unit || 'REPS';
+      if (hasTimer(drill)) {
+        // Compact counter under the timer: counts up toward the goal
+        $('big-rep-number').textContent = tracked;
+        $('big-rep-label').textContent = `${unit} · GOAL ${drill.target}`;
+      } else {
+        const remaining = Math.max(0, drill.target - tracked);
+        $('big-rep-number').textContent = remaining;
+        $('big-rep-label').textContent = unit;
+        $('rep-target-hint').textContent = `Goal: ${drill.target} ${unit} · Tracked: ${tracked}`;
+      }
+    }
+
+    function renderActiveDrill() {
+      stopClock();
+      const total = activeSession.drills.length;
+      const drill = activeSession.drills[currentIndex];
+      const timed = hasTimer(drill);
+      const reps = hasReps(drill);
+
+      $('active-session-name').textContent = activeSession.name;
+      $('active-step-counter').textContent = `${currentIndex + 1} / ${total}`;
+      $('active-progress-bar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+      $('active-category-badge').textContent = drill.category;
+      $('active-drill-title').textContent = drill.title;
+      $('active-drill-desc').innerText = drill.description || '';
+
+      $('timer-display-box').classList.toggle('hidden', !timed);
+      $('rep-display-box').classList.toggle('hidden', !reps);
+      $('rep-display-box').classList.toggle('rep-compact', timed && reps);
+      $('rep-target-hint').classList.toggle('hidden', timed && reps);
+
+      if (timed) {
+        clockPhase = 'WORK';
+        clockRemaining = drill.workSec;
+        $('timer-phase-pill').textContent = 'WORK';
+        paintClock();
+        const base = drill.restSec > 0 ? `${drill.workSec}s Work / ${drill.restSec}s Rest` : `${drill.workSec}s Total`;
+        $('timer-subtext').textContent = settings.clockMode === 'up' ? `${base} · Count Up` : base;
+      }
+      if (reps) paintReps();
+
+      $('workout-prev-btn').disabled = currentIndex === 0;
+      $('workout-next-btn').textContent = currentIndex === total - 1 ? 'Finish' : 'Next Drill →';
+    }
+
+    $('clock-play-btn').addEventListener('click', () => {
+      const drill = activeSession.drills[currentIndex];
+      if (clockRunning) {
+        stopClock();
+        return;
+      }
+      if (clockRemaining <= 0) {
+        // Finished already: Start runs it again from the top
+        clockPhase = 'WORK';
+        clockRemaining = drill.workSec;
+        $('timer-phase-pill').textContent = 'WORK';
+        paintClock();
+      }
+      playBeep(660, 0.1);
+      clockRunning = true;
+      $('clock-play-btn').textContent = 'Pause';
+      clockInterval = setInterval(() => {
+        clockRemaining--;
+        if (clockRemaining <= 0) {
+          if (clockPhase === 'WORK' && drill.restSec > 0) {
+            playBeep(520, 0.25);
+            clockPhase = 'REST';
+            clockRemaining = drill.restSec;
+            $('timer-phase-pill').textContent = 'REST';
+            showToast('Rest Interval');
+          } else {
+            playBeep(980, 0.3);
+            clockRemaining = 0;
+            paintClock();
+            stopClock();
+            showToast('Time Up!');
+            return;
+          }
+        }
+        paintClock();
+      }, 1000);
+    });
+
+    $('clock-reset-btn').addEventListener('click', () => {
+      const drill = activeSession.drills[currentIndex];
+      stopClock();
+      clockPhase = 'WORK';
+      clockRemaining = drill.workSec;
+      $('timer-phase-pill').textContent = 'WORK';
+      paintClock();
+    });
+
+    // Rep taps only repaint the counter, so a running timer keeps going
+    $('big-rep-plus').addEventListener('click', () => {
+      const drill = activeSession.drills[currentIndex];
+      const next = (repCounts[currentIndex] || 0) + 1;
+      repCounts[currentIndex] = hasTimer(drill) ? Math.min(999, next) : Math.min(drill.target, next);
+      paintReps();
+    });
+
+    $('big-rep-minus').addEventListener('click', () => {
+      repCounts[currentIndex] = Math.max(0, (repCounts[currentIndex] || 0) - 1);
+      paintReps();
+    });
+
+    $('workout-prev-btn').addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderActiveDrill();
+      }
+    });
+
+    $('workout-next-btn').addEventListener('click', () => {
+      if (currentIndex < activeSession.drills.length - 1) {
+        currentIndex++;
+        renderActiveDrill();
+      } else {
+        stopClock();
+        if (elapsedTimer) clearInterval(elapsedTimer);
+        $('summary-title').textContent = activeSession.name;
+        $('summary-drills').textContent = activeSession.drills.length;
+        $('summary-time').textContent = formatMMSS(Math.floor((Date.now() - elapsedStart) / 1000));
+        $('summary-save-btn').classList.toggle('hidden', !sessionModified);
+        showView('view-summary');
+      }
+    });
+
+    $('workout-exit-btn').addEventListener('click', () => {
+      stopClock();
+      if (elapsedTimer) clearInterval(elapsedTimer);
+      showView('view-home');
+    });
+
+    // Swipe Track
+    const swipeTrack = $('swipe-track');
+    function updateSwipeDots(idx) {
+      $('dot-0').className = idx === 0 ? 'w-5 h-1.5 rounded-full bg-accent transition-all' : 'w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all';
+      $('dot-1').className = idx === 1 ? 'w-5 h-1.5 rounded-full bg-accent transition-all' : 'w-1.5 h-1.5 rounded-full bg-surface-2 border border-app transition-all';
+    }
+    swipeTrack.addEventListener('scroll', () => updateSwipeDots(Math.round(swipeTrack.scrollLeft / swipeTrack.clientWidth)), { passive: true });
+    $('slide-prev-btn').addEventListener('click', () => swipeTrack.scrollTo({ left: 0, behavior: 'smooth' }));
+    $('slide-next-btn').addEventListener('click', () => swipeTrack.scrollTo({ left: swipeTrack.clientWidth, behavior: 'smooth' }));
+
+    // Live Edit Controls
+    function openLibraryModal(mode) {
+      libraryMode = mode;
+      $('library-modal-title').textContent = mode === 'swap' ? 'Swap Drill' : 'Add Drill After';
+      const list = $('library-list');
+      list.innerHTML = '';
+      SPORT_DATA[currentSport].library.forEach(d => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3.5 rounded-2xl border border-app bg-surface flex items-center justify-between gap-3';
+        btn.innerHTML = `<div class="min-w-0"><p class="text-[10px] font-black uppercase tracking-widest text-muted-app">${esc(d.category)}</p><p class="text-sm font-black mt-0.5">${esc(d.title)}</p></div><span class="px-2.5 py-1 rounded-full btn-accent text-[10px] uppercase shrink-0">${esc(drillMeta(d))}</span>`;
+        btn.addEventListener('click', () => {
+          if (libraryMode === 'swap') {
+            activeSession.drills[currentIndex] = clone(d);
+            repCounts[currentIndex] = 0;
+            showToast('Swapped');
+          } else {
+            activeSession.drills.splice(currentIndex + 1, 0, clone(d));
+            showToast('Added');
+          }
+          sessionModified = true;
+          $('library-modal').classList.add('hidden');
+          renderActiveDrill();
+        });
+        list.appendChild(btn);
+      });
+      $('library-modal').classList.remove('hidden');
+    }
+
+    $('live-swap-btn').addEventListener('click', () => openLibraryModal('swap'));
+    $('live-add-btn').addEventListener('click', () => openLibraryModal('add'));
+    $('library-close-btn').addEventListener('click', () => $('library-modal').classList.add('hidden'));
+    $('library-backdrop').addEventListener('click', () => $('library-modal').classList.add('hidden'));
+
+    $('live-remove-btn').addEventListener('click', () => {
+      if (activeSession.drills.length <= 1) return showToast('Need at least 1 drill');
+      activeSession.drills.splice(currentIndex, 1);
+      if (currentIndex >= activeSession.drills.length) currentIndex = activeSession.drills.length - 1;
+      sessionModified = true;
+      renderActiveDrill();
+      showToast('Removed');
+    });
+
+    $('live-up-btn').addEventListener('click', () => {
+      if (currentIndex === 0) return;
+      const arr = activeSession.drills;
+      [arr[currentIndex - 1], arr[currentIndex]] = [arr[currentIndex], arr[currentIndex - 1]];
+      currentIndex--;
+      sessionModified = true;
+      renderActiveDrill();
+      showToast('Moved Up');
+    });
+
+    $('live-down-btn').addEventListener('click', () => {
+      const arr = activeSession.drills;
+      if (currentIndex >= arr.length - 1) return;
+      [arr[currentIndex + 1], arr[currentIndex]] = [arr[currentIndex], arr[currentIndex + 1]];
+      currentIndex++;
+      sessionModified = true;
+      renderActiveDrill();
+      showToast('Moved Down');
+    });
+
+    function persistModified() {
+      const arr = sessionsBySport[currentSport];
+      const idx = arr.findIndex(s => s.id === activeSession.id);
+      if (idx >= 0) arr[idx] = clone(activeSession);
+      else arr.unshift(clone(activeSession));
+      saveSportSessions();
+      sessionModified = false;
+      showToast('Session Saved');
+    }
+
+    $('live-save-btn').addEventListener('click', persistModified);
+    $('summary-save-btn').addEventListener('click', () => {
+      persistModified();
+      $('summary-save-btn').classList.add('hidden');
+    });
+
+    // Nav Wiring
+    $('go-premade-btn').addEventListener('click', () => { renderPremadeSessions(); showView('view-premade'); });
+    $('go-builder-btn').addEventListener('click', () => { resetBuilder(); showView('view-builder'); });
+    $('premade-to-builder-btn').addEventListener('click', () => { resetBuilder(); showView('view-builder'); });
+    $('builder-reset-btn').addEventListener('click', resetBuilder);
+    $('summary-home-btn').addEventListener('click', () => showView('view-home'));
+    document.querySelectorAll('.back-home-btn').forEach(btn => btn.addEventListener('click', () => showView('view-home')));
+
+    // Init
+    generateLabHomeIcon();
+    loadAllSessions();
+    applyThemeAndSport();
+  </script>
+</body>
+</html>
