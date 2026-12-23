@@ -344,6 +344,29 @@
     }
     /* Keep the page dots clear of the edge bar's rounded corners */
     #view-workout.focus #wo-dots { padding-left: 38px; padding-right: 38px; margin-bottom: 14px; }
+
+    /* ===== Build By Hand ===== */
+    #picker-foot {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: 0;
+      max-width: 28rem;
+      margin: 0 auto;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+    #view-picker.hidden #picker-foot { display: none; }
+
+    /* Build-a-Session fills whatever is left under the header (taller on Rink Lab) */
+    #view-builder {
+      height: calc(100vh - var(--header-h, 106px));
+      height: calc(100dvh - var(--header-h, 106px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    #detail-desc { white-space: pre-line; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -384,6 +407,12 @@
         <button id="toggle-rink" class="px-3.5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all text-center">
           Rink Lab
         </button>
+      </div>
+
+      <!-- On-Ice / Off-Ice (shown on the Rink Lab tab only) -->
+      <div id="rink-mode-row" class="hidden grid grid-cols-2 p-1 rounded-full bg-surface border border-app w-full">
+        <button id="mode-on" class="px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider transition-all text-center">On-Ice</button>
+        <button id="mode-off" class="px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider transition-all text-center">Off-Ice</button>
       </div>
     </div>
   </header>
@@ -441,12 +470,15 @@
 
     <div id="sessions-list" class="flex-1 py-5 space-y-3 overflow-y-auto"></div>
 
-    <div class="pt-3 border-t border-app grid grid-cols-2 gap-2.5">
-      <button id="premade-to-builder-btn" class="w-full py-4 rounded-2xl btn-accent text-xs uppercase tracking-wider">
-        + Build Custom
+    <div class="pt-3 border-t border-app grid grid-cols-3 gap-2">
+      <button id="premade-to-builder-btn" class="w-full py-4 rounded-2xl btn-accent text-[11px] uppercase tracking-wider">
+        Auto Build
       </button>
-      <button id="premade-import-btn" class="w-full py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">
-        Paste Import
+      <button id="premade-hand-btn" class="w-full py-4 rounded-2xl btn-accent text-[11px] uppercase tracking-wider">
+        By Hand
+      </button>
+      <button id="premade-import-btn" class="w-full py-4 rounded-2xl border border-app bg-surface text-[11px] font-black uppercase tracking-wider active:scale-95 transition">
+        Paste
       </button>
     </div>
   </section>
@@ -466,6 +498,45 @@
 
     <div id="chat-feed" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
     <div id="chat-controls" class="pt-3 border-t border-app shrink-0 space-y-2.5"></div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3B: BUILD BY HAND (pick your own drills)
+  ========================================================== -->
+  <section id="view-picker" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-4 py-4">
+    <div class="flex items-center justify-between pb-3 border-b border-app shrink-0">
+      <button id="picker-back-btn" aria-label="Back" class="w-10 h-10 rounded-full border border-app bg-surface flex items-center justify-center font-bold text-lg active:scale-95 transition">←</button>
+      <div class="text-center">
+        <h2 class="text-sm font-black uppercase tracking-[0.16em]">Build By Hand</h2>
+        <p id="picker-mode-label" class="text-[10px] font-bold text-muted-app uppercase tracking-widest">Court Lab drills</p>
+      </div>
+      <div class="w-10"></div>
+    </div>
+
+    <div class="pt-4">
+      <input id="picker-name" type="text" class="lab-field" placeholder="Name this session..." />
+    </div>
+
+    <div class="mt-4">
+      <div class="flex items-center justify-between px-1 mb-2">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">Your Session</p>
+        <p id="picker-count" class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">0 drills</p>
+      </div>
+      <div id="picker-chosen" class="space-y-2"></div>
+    </div>
+
+    <div class="mt-5 pb-28">
+      <div class="flex items-center justify-between px-1">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app">Add Drills</p>
+        <button id="picker-create-btn" class="px-3.5 py-2 rounded-full btn-accent text-[11px] uppercase tracking-wider">+ Create Drill</button>
+      </div>
+      <div id="picker-library" class="space-y-2"></div>
+    </div>
+
+    <div id="picker-foot" class="grid grid-cols-2 gap-2.5">
+      <button id="picker-save-btn" class="py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider active:scale-95 transition">Save</button>
+      <button id="picker-start-btn" class="py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Save &amp; Start</button>
+    </div>
   </section>
 
   <!-- =========================================================
@@ -600,7 +671,7 @@
     </div>
   </section>
 
-  <!-- LIBRARY MODAL -->
+  <!-- LIBRARY MODAL (Swap / Add) -->
   <div id="library-modal" class="fixed inset-0 z-50 hidden">
     <div id="library-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
     <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-app border-t border-app rounded-t-3xl max-h-[82vh] flex flex-col shadow-2xl">
@@ -610,6 +681,9 @@
           <p class="text-xs text-muted-app">Tap any drill from the library</p>
         </div>
         <button id="library-close-btn" class="w-9 h-9 rounded-full border border-app bg-surface font-bold">✕</button>
+      </div>
+      <div class="px-4 pt-3 shrink-0">
+        <button id="library-create-btn" class="w-full py-3 rounded-2xl btn-accent text-xs uppercase tracking-wider">+ Create Your Own Drill</button>
       </div>
       <div id="library-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
     </div>
@@ -687,6 +761,63 @@
         <textarea id="import-text" rows="8" class="lab-field" placeholder="Mikan Series | 60s | 20 makes | Stay under rim&#10;Elbow Pull-Ups | 45s | 12 makes | Stop on a dime&#10;&#10;A line with no | becomes the category for the drills under it."></textarea>
         <p id="import-count" class="text-xs font-bold uppercase tracking-[0.16em] text-muted-app">0 drills found</p>
         <button id="import-save-btn" class="w-full py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider" disabled>Import &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE / EDIT DRILL MODAL -->
+  <div id="drill-modal" class="fixed inset-0 z-[55] hidden">
+    <div id="drill-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto bg-app border-t border-app rounded-t-3xl max-h-[92vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-app flex items-center justify-between shrink-0">
+        <h3 id="drill-modal-title" class="text-sm font-black uppercase tracking-wider">Create Drill</h3>
+        <button id="drill-close-btn" class="w-9 h-9 rounded-full border border-app bg-surface font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Drill Name</p>
+          <input id="drill-name" type="text" class="lab-field" placeholder="What do you call it?" />
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">How Is It Measured?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-measure="timer">Timer</button>
+            <button data-measure="goal">Number Goal</button>
+          </div>
+        </div>
+        <div id="drill-timer-row">
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Seconds</p>
+          <input id="drill-secs" type="number" inputmode="numeric" min="5" max="3600" class="lab-field" value="60" />
+        </div>
+        <div id="drill-goal-row" class="hidden">
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Goal (shown as the big number)</p>
+          <input id="drill-goal" type="number" inputmode="numeric" min="1" max="999" class="lab-field" value="10" />
+          <div class="grid grid-cols-3 gap-2 mt-2">
+            <button data-unit="MAKES">Makes</button>
+            <button data-unit="SHOTS">Shots</button>
+            <button data-unit="REPS">Reps</button>
+          </div>
+        </div>
+        <div id="drill-where-row" class="hidden">
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Where Do You Do It?</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-where="on">On-Ice</button>
+            <button data-where="off">Off-Ice</button>
+            <button data-where="both">Both</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Quick Cues (shown under the timer, one per line)</p>
+          <textarea id="drill-cues" rows="2" class="lab-field" placeholder="Stay low&#10;Eyes up"></textarea>
+        </div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.2em] text-muted-app mb-2">Full Description (shown when you swipe)</p>
+          <textarea id="drill-details" rows="5" class="lab-field" placeholder="Where to start, what to do, how many each side..."></textarea>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pb-1">
+          <button id="drill-delete-btn" class="hidden col-span-1 py-4 rounded-2xl border border-app bg-surface text-xs font-black uppercase tracking-wider">Delete</button>
+          <button id="drill-save-btn" class="col-span-2 py-4 rounded-2xl btn-accent text-sm uppercase tracking-wider">Save Drill</button>
+        </div>
       </div>
     </div>
   </div>
@@ -781,7 +912,9 @@
 
     // =========================================================================
     // SPORT DATA: COURT LAB (BASKETBALL, 32 drills) & RINK LAB (HOCKEY, 30 drills)
-    // Each drill row: [name, seconds, reps, cue]
+    // Each drill row: [name, seconds, reps, short cue, full description]
+    // The short cue shows under the timer. The full description shows on the
+    // swipe (Details) page.
     // =========================================================================
     function cueToBullets(cue) {
       return String(cue || '')
@@ -791,17 +924,17 @@
         .join('\n');
     }
 
-    function buildSport(prefix, warmup, groups) {
-      const library = [warmup];
+    function buildSport(prefix, openers, groups) {
+      const library = openers.slice();
       const focusOptions = [];
       const pools = {};
       groups.forEach((g, gi) => {
         const key = 'g' + gi;
-        focusOptions.push({ key, label: g.label });
+        focusOptions.push({ key, label: g.label, where: g.where || 'both' });
         pools[key] = [];
+        const makes = /MAKE|SHOT|GOAL/.test(g.unit);
         g.drills.forEach((d, di) => {
           const id = `${prefix}-${gi}-${di}`;
-          const makes = /MAKE|SHOT|GOAL/.test(g.unit);
           library.push({
             id,
             title: d[0],
@@ -811,7 +944,9 @@
             restSec: 0,
             target: d[2],
             unit: g.unit,
-            description: cueToBullets(d[3])
+            description: cueToBullets(d[3]),
+            details: d[4] || '',
+            where: g.where || 'both'
           });
           pools[key].push(id);
         });
@@ -821,93 +956,155 @@
 
     const COURT_GROUPS = [
       { label: 'Rim Finishing', badge: 'RIM FINISHING', unit: 'MAKES', drills: [
-        ['Mikan Series (Inside/Reverse)', 60, 20, 'Stay under rim, fast lift'],
-        ['Contact Bump Layups', 60, 12, 'Shoulder first, finish high'],
-        ['Euro-Step Finishes', 60, 12, 'Sell outside, long second step'],
-        ['Floater Touch Ladder', 60, 15, 'High arc, soft release'],
-        ['Off-Hand Reverse Layups', 60, 14, 'Protect ball on baseline'],
-        ['Hop-Gather Power Finishes', 60, 12, 'Two feet, chin the ball']
+        ['Mikan Series (Inside/Reverse)', 60, 20, 'Stay under rim, fast lift',
+          'Stand directly under the rim. Shoot a right-hand layup off the glass, grab the ball out of the net before it hits the floor, step to the left side and shoot a left-hand layup. Keep alternating without letting the ball drop below your chin.\n\nAfter 10 makes, switch to reverse Mikans: face the baseline and finish on the far side of the rim each time.'],
+        ['Contact Bump Layups', 60, 12, 'Shoulder first, finish high',
+          'Start on the wing with the ball. Drive to the rim and, on your last step, lean your inside shoulder into an imaginary defender (or bump a pad or chair if you have one) before going up. Finish high off the glass through the contact.\n\n6 makes from each side.'],
+        ['Euro-Step Finishes', 60, 12, 'Sell outside, long second step',
+          'Start on the wing or at the top of the key. Attack the lane with one or two dribbles and pick the ball up. Take a hard first step toward one side, then a long second step the opposite way around an imaginary defender, and finish with a layup.\n\nAlternate which direction you step first. 6 makes each way.'],
+        ['Floater Touch Ladder', 60, 15, 'High arc, soft release',
+          'Start one step outside the restricted area in the middle of the lane. Take one dribble, jump, and release a high, soft one-hand floater that drops just over the front of the rim.\n\nMake 5 from the middle of the lane, 5 from the right side and 5 from the left, backing up toward the free-throw line as you go.'],
+        ['Off-Hand Reverse Layups', 60, 14, 'Protect ball on baseline',
+          'Start in the short corner on your strong-hand side. Drive along the baseline, go under the rim, and finish on the far side with your off hand so the rim shields the ball from a shot blocker.\n\n7 makes going each direction.'],
+        ['Hop-Gather Power Finishes', 60, 12, 'Two feet, chin the ball',
+          'Start on the wing. Drive to the block, take a small hop and land on both feet at the same time with the ball held tight under your chin. Go straight up strong off both feet and finish off the glass.\n\n6 makes each side.']
       ] },
       { label: 'Catch & Shoot', badge: 'CATCH & SHOOT', unit: 'MAKES', drills: [
-        ['Corner Relocation 3s', 60, 12, 'Hop into balance, high follow-through'],
-        ['Wing Sprint-to-Slot C&S', 60, 10, 'Sprint hard, load early'],
-        ['High-Low Pin-Down 3s', 60, 12, 'Seal, turn, quick lift'],
-        ['1-Dribble Escape 3s', 60, 10, 'Tight gather, no dip drift'],
-        ['Top-of-Key Flare 3s', 60, 12, 'Screen read, square shoulders'],
-        ['Shot-Fake Side-Step 3s', 60, 10, 'Sell the fake, slide and reset feet']
+        ['Corner Relocation 3s', 60, 12, 'Hop into balance, high follow-through',
+          'Start on the wing with the ball. Spin the ball out to yourself toward the corner (toss it with backspin so it bounces back up to you), sprint to it, hop into your shot and shoot the corner three.\n\nGet your rebound, dribble to the other wing and repeat into that corner. 6 makes per corner.'],
+        ['Wing Sprint-to-Slot C&S', 60, 10, 'Sprint hard, load early',
+          'C&S means catch and shoot. Start in the corner. Spin the ball out to the slot (the area between the wing and the top of the key), sprint up to it, catch on the hop with your knees already bent, and shoot.\n\n5 makes on each side of the floor.'],
+        ['High-Low Pin-Down 3s', 60, 12, 'Seal, turn, quick lift',
+          'This copies coming off a down screen. Start on the block. Spin the ball out to the wing, run up the lane line as if brushing past a screener, plant your inside foot, turn to face the basket and shoot.\n\n6 makes each side.'],
+        ['1-Dribble Escape 3s', 60, 10, 'Tight gather, no dip drift',
+          'Start behind the three-point line with the ball. Shot-fake, then take one hard dribble to the side to get away from an imaginary closeout. Gather quickly and shoot the three without drifting sideways.\n\n5 makes going right, 5 going left.'],
+        ['Top-of-Key Flare 3s', 60, 12, 'Screen read, square shoulders',
+          'This copies a flare screen. Start at the top of the key. Spin the ball out toward the wing, then backpedal or slide away to meet it. Catch with your shoulders already squared to the rim and shoot.\n\n6 makes fading to each side.'],
+        ['Shot-Fake Side-Step 3s', 60, 10, 'Sell the fake, slide and reset feet',
+          'Start behind the three-point line. Spin the ball to yourself and catch it, give a real shot fake, then take one sideways dribble or side-step to open space. Get your feet back under you and shoot.\n\n5 makes stepping right, 5 stepping left.']
       ] },
       { label: 'Handle', badge: 'HANDLE', unit: 'REPS', drills: [
-        ['Pound-Cross-Between Combo', 45, 16, 'Low waist, eyes up'],
-        ['Figure-8 Stationary Speed', 45, 12, 'Fingertips only, zero bounce drift'],
-        ['In-and-Out Snap Series', 45, 16, 'Sell drive, crisp pocket'],
-        ['Two-Ball Alternating Pound', 45, 20, 'Match tempo, stay athletic'],
-        ['Behind-the-Back Chain', 45, 14, 'Tight hip wrap, quick exit']
+        ['Pound-Cross-Between Combo', 45, 16, 'Low waist, eyes up',
+          'Stand in place in an athletic stance. Pound the ball hard once with your right hand, cross it over to your left, then go between your legs back to the right. That is one rep.\n\nKeep going for the full time, then start the next round with your left hand. Keep the ball below your waist and your eyes up.'],
+        ['Figure-8 Stationary Speed', 45, 12, 'Fingertips only, zero bounce drift',
+          'Stand with your feet wider than your shoulders and knees bent. Dribble the ball in a figure-8 around and between your legs using short fingertip dribbles, as low and fast as you can control.\n\nReverse direction halfway through.'],
+        ['In-and-Out Snap Series', 45, 16, 'Sell drive, crisp pocket',
+          'Stand in place or walk forward. With one hand, push the ball toward the middle of your body as if starting a crossover, then roll your hand over the top and snap it back to the outside. Sell it with your head and shoulders.\n\n8 reps with the right hand, 8 with the left.'],
+        ['Two-Ball Alternating Pound', 45, 20, 'Match tempo, stay athletic',
+          'Hold one ball in each hand in an athletic stance. Pound both balls hard in an alternating rhythm, so one hits the floor as the other reaches your hand. Keep both at waist height or lower.\n\nOnly have one ball? Do hard one-hand pounds and switch hands every 10.'],
+        ['Behind-the-Back Chain', 45, 14, 'Tight hip wrap, quick exit',
+          'Stand in place. Wrap the ball behind your back from your right hand to your left, take one pound dribble, then wrap it back from left to right.\n\nKeep the wrap tight to your hips and push the ball forward, not sideways, so it is ready for your next move.']
       ] },
       { label: 'Handle in Stride', badge: 'HANDLE IN STRIDE', unit: 'REPS', drills: [
-        ['Full-Court Speed Dribble Weaves', 60, 6, 'Push out front, no gather'],
-        ['Transition Stop-and-Go', 60, 8, 'Hard decel, instant burst'],
-        ['Sprint-to-Hesitation Lane Runs', 60, 8, 'Dead feet on hesi, explode'],
-        ['Baseline-to-Wing Change of Pace', 60, 8, 'Protect with off-arm'],
-        ['Half-Court Retreat Dribble Attacks', 60, 8, 'Back out two dribbles, re-attack hard']
+        ['Full-Court Speed Dribble Weaves', 60, 6, 'Push out front, no gather',
+          'Start on the baseline. Speed dribble the length of the court, pushing the ball out in front of you, and weave in a wide S-pattern as if going around defenders (use cones if you have them).\n\nEach length of the court is one rep. Switch hands each trip.'],
+        ['Transition Stop-and-Go', 60, 8, 'Hard decel, instant burst',
+          'Speed dribble from the baseline. At the first free-throw line, come to a hard, low stop while keeping your dribble alive. Pause half a second, then explode forward again. Stop again at half court and at the far free-throw line.\n\nOne length of the court is one rep.'],
+        ['Sprint-to-Hesitation Lane Runs', 60, 8, 'Dead feet on hesi, explode',
+          'Start at half court. Sprint dribble toward the top of the key, then hesitate: rise up a little, slow your feet and lift your eyes as if you are about to pull up for a shot. Then drop your shoulder and burst into the lane for a layup.\n\nSwitch hands each rep.'],
+        ['Baseline-to-Wing Change of Pace', 60, 8, 'Protect with off-arm',
+          'Start in the corner. Dribble slowly up toward the wing with your off arm up to protect the ball, then change speeds and attack hard for two dribbles toward the middle or back along the baseline.\n\nJog back and repeat. Switch sides halfway.'],
+        ['Half-Court Retreat Dribble Attacks', 60, 8, 'Back out two dribbles, re-attack hard',
+          'Start at half court and attack toward the three-point line. Take two retreat dribbles (backing up) to make space from an imaginary defender, then go right back at them with a crossover or a straight-line drive.\n\nSwitch hands each rep.']
       ] },
       { label: 'Shiftiness & Agility', badge: 'SHIFTINESS & AGILITY', unit: 'REPS', drills: [
-        ['Cone Snake Rejections', 60, 10, 'Low shin angle, sharp cut'],
-        ['Reject-to-Between-to-Cross', 60, 12, 'Snap hips, stay narrow'],
-        ['Double-Cross Decel Series', 60, 12, 'Drop weight, re-accelerate'],
-        ['Tag-Up Spin Escapes', 60, 10, 'Tight pivot, keep dribble alive'],
-        ['Hesi-Jab Lateral Bursts', 60, 10, 'Freeze feet, push off outside foot']
+        ['Cone Snake Rejections', 60, 10, 'Low shin angle, sharp cut',
+          'Set 4 or 5 cones (shoes or water bottles work) in a line about 4 feet apart. Dribble at each cone, fake going one way, then "reject" it by cutting sharply back the other way with a crossover. Stay low and push off your outside foot.\n\nOne trip down the line is one rep.'],
+        ['Reject-to-Between-to-Cross', 60, 12, 'Snap hips, stay narrow',
+          'A three-move combo, done in place or at a cone. Take a hard dribble in one direction (the reject), go between your legs, then cross over in front right away and take one explosive dribble out.\n\nSwitch your starting hand each rep.'],
+        ['Double-Cross Decel Series', 60, 12, 'Drop weight, re-accelerate',
+          'Jog dribble forward, then slow down hard by dropping your hips. Cross over twice quickly (right, left, right), then accelerate out for two dribbles.\n\nThe stop is the point of the drill: sink low before the crossovers.'],
+        ['Tag-Up Spin Escapes', 60, 10, 'Tight pivot, keep dribble alive',
+          'Dribble toward a cone or a line as if a defender is cutting you off. Plant your inside foot and spin away with the ball tight on your hip, coming out of the spin going the other direction with your head up.\n\nSwitch directions each rep.'],
+        ['Hesi-Jab Lateral Bursts', 60, 10, 'Freeze feet, push off outside foot',
+          'Dribble in place or walking. Hesitate (rise up and slow down), jab step hard to one side with your foot and shoulders, then push off that outside foot and burst sideways the opposite way for two dribbles.\n\nSwitch sides each rep.']
       ] },
       { label: 'Mid-Range Shooting', badge: 'MID-RANGE', unit: 'MAKES', drills: [
-        ['Elbow Pull-Up Series', 60, 12, 'Stop on a dime, elevate'],
-        ['Baseline Fadeaways', 60, 10, 'Balanced kick, soft arc'],
-        ['Free-Throw-Line Reject Jumper', 60, 12, 'One power dribble, rise'],
-        ['Drag-Screen Mid-Range', 60, 12, 'Read defender hip, pull'],
-        ['Short-Corner Turnaround', 60, 12, 'Clean shoulder fake, smooth shot']
+        ['Elbow Pull-Up Series', 60, 12, 'Stop on a dime, elevate',
+          'Start at the three-point line above one elbow (the elbow is the corner where the free-throw line meets the lane). Take one or two hard dribbles to the elbow, stop on balance and rise straight up into a jump shot.\n\n6 makes at each elbow.'],
+        ['Baseline Fadeaways', 60, 10, 'Balanced kick, soft arc',
+          'Start on the block with your back to the basket and toss the ball to yourself. Turn toward the baseline and shoot while fading slightly away from the rim, kicking your lead leg out for balance.\n\n5 makes on each block.'],
+        ['Free-Throw-Line Reject Jumper', 60, 12, 'One power dribble, rise',
+          'Start on the wing. Fake toward an imaginary ball screen in the middle, then reject it: take one power dribble the other way toward the free-throw line area and rise into a jump shot.\n\n6 makes from each wing.'],
+        ['Drag-Screen Mid-Range', 60, 12, 'Read defender hip, pull',
+          'This copies a ball screen in transition. Start near half court. Dribble at speed toward the wing as if using a trailing teammate\'s screen, turn the corner toward the elbow and pull up from 12 to 15 feet.\n\n6 makes each side.'],
+        ['Short-Corner Turnaround', 60, 12, 'Clean shoulder fake, smooth shot',
+          'Start in the short corner (along the baseline, halfway between the lane and the three-point line) with your back to the basket. Give a shoulder fake one way, turn the other way to face the rim and shoot a smooth turnaround jumper.\n\n6 makes each side.']
       ] }
     ];
 
     const RINK_GROUPS = [
-      { label: 'Stickhandling', badge: 'STICKHANDLING', unit: 'REPS', drills: [
-        ['Figure-8 Forehand/Backhand', 45, 20, 'Soft top hand, eyes up'],
-        ['Wide-to-Narrow Tempo Ladder', 45, 16, 'Roll wrists, quiet blade'],
-        ['One-Hand Bottom-Hand Control', 45, 12, 'Cup puck, stay balanced'],
-        ['Cross-Body Roll Transitions', 45, 14, 'Snap across midline'],
-        ['Micro-Touch Speed Burst', 45, 18, 'Fast taps, zero puck hop']
+      { label: 'Stickhandling', badge: 'STICKHANDLING', unit: 'REPS', where: 'both', drills: [
+        ['Figure-8 Forehand/Backhand', 45, 20, 'Soft top hand, eyes up',
+          'Set two pucks or gloves about two feet apart in front of you. Stickhandle a puck or ball in a figure-8 around them, using both the forehand and backhand sides of the blade. Let your top hand do the rolling and keep your head up.\n\nReverse direction halfway through.'],
+        ['Wide-to-Narrow Tempo Ladder', 45, 16, 'Roll wrists, quiet blade',
+          'Stand in place with your knees bent. Start with wide, slow stickhandles from outside one foot to outside the other. Gradually tighten to quick, narrow taps right in front of you, then widen back out. That is one rep.\n\nKeep the blade quiet on the surface, no slapping.'],
+        ['One-Hand Bottom-Hand Control', 45, 12, 'Cup puck, stay balanced',
+          'Hold the stick with only your bottom hand, around the middle of the shaft. Move the puck side to side and forward and back, cupping it with the blade so it stays flat. This builds forearm strength and feel.\n\nFor the last 15 seconds, switch to your top hand only.'],
+        ['Cross-Body Roll Transitions', 45, 14, 'Snap across midline',
+          'Stickhandle on your forehand side, then roll your wrists and pull the puck all the way across your body to your backhand side, outside your opposite foot. Handle it there for two touches and pull it back.\n\nShift your weight with the puck each time.'],
+        ['Micro-Touch Speed Burst', 45, 18, 'Fast taps, zero puck hop',
+          'Keep the puck directly in front of you. Make the smallest, fastest forehand-backhand taps you can for 5 seconds, then relax with slow wide handles for 5 seconds, and repeat.\n\nThe puck should stay flat and barely move during the fast part.']
       ] },
-      { label: 'Quick Release', badge: 'QUICK RELEASE', unit: 'SHOTS', drills: [
-        ['Slot Snap-Shot Snapbacks', 60, 15, 'Weight transfer, toe drag load'],
-        ['Catch-and-Snap Corners', 60, 15, 'Pre-load hands, quick snap'],
-        ['Backhand Roof Snap', 60, 12, 'Low hands, lift through crease'],
-        ['Off-Foot Quick Wrist Release', 60, 14, 'Core tight, snap early'],
-        ['High-Slot Fake-to-Release', 60, 12, 'Sell pass, whip release']
+      { label: 'Quick Release', badge: 'QUICK RELEASE', unit: 'SHOTS', where: 'both', drills: [
+        ['Slot Snap-Shot Snapbacks', 60, 15, 'Weight transfer, toe drag load',
+          'Set up 15 to 20 feet from the net or shooting tarp, straight out in front (the slot). Pull the puck back toward your back foot with the toe of the blade, then snap it forward as your weight moves to your front foot.\n\nPick a corner on every shot and reload quickly from a pile of pucks.'],
+        ['Catch-and-Snap Corners', 60, 15, 'Pre-load hands, quick snap',
+          'Sweep a puck over from your backhand side (or have someone feed you). Receive it and shoot in one motion, with no stickhandle in between.\n\nAim at the four corners in order: low right, low left, high right, high left.'],
+        ['Backhand Roof Snap', 60, 12, 'Low hands, lift through crease',
+          'Stand close to the net, 6 to 10 feet out and a little toward your backhand side. Start with the puck on your backhand near the heel of the blade, drop your hands low and lift through the puck to put it up under the crossbar.'],
+        ['Off-Foot Quick Wrist Release', 60, 14, 'Core tight, snap early',
+          'Shoot off your "wrong" foot: keep your weight on the foot nearest the puck (the right foot for a right-handed shot) instead of stepping through. Keep your core tight and snap your wrists.\n\nThis is the release you use in games when there is no time to set your feet.'],
+        ['High-Slot Fake-to-Release', 60, 12, 'Sell pass, whip release',
+          'Shoot from the high slot, about level with the tops of the faceoff circles. Open your blade and look away as if you are passing, hold it for a beat, then close the blade and whip a quick wrist or snap shot.\n\nChange your fake on each rep.']
       ] },
-      { label: 'Tight-Space Puck Protection', badge: 'PUCK PROTECTION', unit: 'REPS', drills: [
-        ['Boxed-In Shield Pivots', 60, 12, 'Back to pressure, roll hips'],
-        ['Mohawks Around Puck', 60, 10, 'Edges locked, keep puck outside'],
-        ['Toe-Drag-to-Protect Escapes', 60, 14, 'Pull tight, body between'],
-        ['Board-Battle Wall Escapes', 60, 10, 'Strong bottom hand, exit fast'],
-        ['Spin-Out Puck Shields', 60, 12, 'Tight radius, head up']
+      { label: 'Tight-Space Puck Protection', badge: 'PUCK PROTECTION', unit: 'REPS', where: 'on', drills: [
+        ['Boxed-In Shield Pivots', 60, 12, 'Back to pressure, roll hips',
+          'Use a small space like a faceoff circle. Skate with the puck and imagine a checker on your back. Pivot away with tight turns, always keeping your body between the checker and the puck.\n\nEach pivot is one rep. Alternate directions.'],
+        ['Mohawks Around Puck', 60, 10, 'Edges locked, keep puck outside',
+          'Put a puck or glove on the ice as a marker. Open your hips with your heels pointing toward each other (a mohawk, feet at ten and two) and glide in a circle around the marker while handling a second puck on the outside of the circle.\n\nGo both directions.'],
+        ['Toe-Drag-to-Protect Escapes', 60, 14, 'Pull tight, body between',
+          'Skate at a cone or glove as if it is a defender\'s stick. Pull the puck back and in toward your feet with the toe of your blade (a toe drag), then immediately turn your shoulder and put your body between the puck and the defender as you skate past.'],
+        ['Board-Battle Wall Escapes', 60, 10, 'Strong bottom hand, exit fast',
+          'Start with the puck against the boards and your back to the middle of the ice. Protect it with your skates and a strong bottom hand. Fake one way, then spin off the wall the other way and accelerate out with three hard strides.'],
+        ['Spin-Out Puck Shields', 60, 12, 'Tight radius, head up',
+          'Skate toward a cone. Turn your back to it as you arrive and make a tight full spin around it while shielding the puck on the far side. Come out of the spin with your head up, ready to pass or shoot.']
       ] },
-      { label: 'Edge Agility & Footwork', badge: 'EDGES & FOOTWORK', unit: 'REPS', drills: [
-        ['C-Cut Acceleration Ladders', 45, 10, 'Deep knee bend, full extension'],
-        ['Crossover Figure-Eights', 60, 8, 'Push under, stay stacked'],
-        ['Quick T-Push Transitions', 45, 12, 'Snap hips, square chest'],
-        ['Inside/Outside Edge Slalom', 60, 10, 'Clean carve, no skidding'],
-        ['Stop-Start Pivot Bursts', 60, 10, 'Low stance, explosive first step']
+      { label: 'Edge Agility & Footwork', badge: 'EDGES & FOOTWORK', unit: 'REPS', where: 'on', drills: [
+        ['C-Cut Acceleration Ladders', 45, 10, 'Deep knee bend, full extension',
+          'Start on the goal line. Push one foot out and around in a half-circle (a "C" shape) while gliding on the other, then switch feet. Build speed to the blue line using only C-cuts, no full strides. Coast back.\n\nDo it forward, then backward.'],
+        ['Crossover Figure-Eights', 60, 8, 'Push under, stay stacked',
+          'Use two faceoff circles. Skate a figure-8 around them using crossovers the whole way, pushing under with your inside leg. Keep your shoulders level and knees bent.\n\nOne full figure-8 is one rep.'],
+        ['Quick T-Push Transitions', 45, 12, 'Snap hips, square chest',
+          'Start facing up ice. Take three forward strides, plant your feet in a T (back foot turned out behind the front one), pivot to backward and take three backward strides, then pivot forward again.\n\nKeep your chest facing up ice the whole time.'],
+        ['Inside/Outside Edge Slalom', 60, 10, 'Clean carve, no skidding',
+          'Set cones or gloves in a line. Weave through them on one foot: inside edge around one cone, outside edge around the next, carving with as little skidding as you can.\n\nSwitch feet each length.'],
+        ['Stop-Start Pivot Bursts', 60, 10, 'Low stance, explosive first step',
+          'Sprint from the goal line to the top of the circles and hockey stop. Immediately pivot and explode back with three hard strides.\n\nStop facing the same side of the rink for half the reps, then face the other side.']
       ] },
-      { label: 'Stickhandling + Rebounder', badge: 'REBOUNDER', unit: 'REPS', drills: [
-        ['One-Timer Rebounder Bank Series', 60, 16, 'Square blade, transfer weight'],
-        ['Pass-Receive-Quick-Handle Loop', 60, 14, 'Cushion rebound, reset fast'],
-        ['Backhand Rebounder Feeds', 60, 12, 'Soft hands, instant return'],
-        ['Lateral Rebounder-to-Snap', 60, 14, 'Move feet, release on arrival'],
-        ['Double-Tap Rebounder Control', 60, 12, 'Keep puck flat, controlled pace']
+      { label: 'Stickhandling + Rebounder', badge: 'REBOUNDER', unit: 'REPS', where: 'off', drills: [
+        ['One-Timer Rebounder Bank Series', 60, 16, 'Square blade, transfer weight',
+          'Set a passing rebounder at an angle 8 to 10 feet away. Pass into it firmly and shoot the return as a one-timer, without stopping the puck first.\n\nNo net? One-time the return straight back into the rebounder.'],
+        ['Pass-Receive-Quick-Handle Loop', 60, 14, 'Cushion rebound, reset fast',
+          'Pass into the rebounder, cushion the return on your blade, make two quick stickhandles and pass again.\n\nFind a rhythm: pass, catch, handle, handle, pass.'],
+        ['Backhand Rebounder Feeds', 60, 12, 'Soft hands, instant return',
+          'Same setup, but everything on your backhand. Pass off your backhand into the rebounder and receive the return on your backhand with soft hands.\n\nRoll your wrists over the puck so it stays flat.'],
+        ['Lateral Rebounder-to-Snap', 60, 14, 'Move feet, release on arrival',
+          'Pass into the rebounder, shuffle two steps sideways, receive the return in your new spot and release a snap shot right away.\n\nMove right for half the reps and left for the other half.'],
+        ['Double-Tap Rebounder Control', 60, 12, 'Keep puck flat, controlled pace',
+          'Stand closer, about 5 feet from the rebounder. Pass, and when the puck comes back give it two controlled touches (forehand, backhand) and send it straight back.\n\nKeep the pace even and the puck flat. Only speed up once it is clean.']
       ] },
-      { label: 'Shooting with Movement', badge: 'SHOOTING + MOVEMENT', unit: 'SHOTS', drills: [
-        ['Lateral Glide-to-Wrist Shot', 60, 12, 'Load outside leg, snap'],
-        ['Curl-and-Drag Top-Shelf Shot', 60, 12, 'Pull in motion, release late'],
-        ['Wide-Drive Cut-In Release', 60, 12, 'Beat defender angle, shoot'],
-        ['Stride-to-Snap Transition', 60, 12, 'No glide pause, quick transfer'],
-        ['Attack-Triangle Slot Shots', 60, 12, 'Change angle, pick corners']
+      { label: 'Shooting with Movement', badge: 'SHOOTING + MOVEMENT', unit: 'SHOTS', where: 'on', drills: [
+        ['Lateral Glide-to-Wrist Shot', 60, 12, 'Load outside leg, snap',
+          'Start at a faceoff dot. Push off and glide sideways across the slot on your outside leg, then load that leg and release a wrist shot while you are still moving.\n\nGo both directions.'],
+        ['Curl-and-Drag Top-Shelf Shot', 60, 12, 'Pull in motion, release late',
+          'Skate down the wing and curl toward the middle around a cone at the top of the circle. Drag the puck in toward your feet to change the shooting angle, then shoot high.'],
+        ['Wide-Drive Cut-In Release', 60, 12, 'Beat defender angle, shoot',
+          'Skate wide down the wing with speed, as if beating a defender to the outside. At the faceoff dot, cut hard toward the front of the net and release a quick shot before you reach the far post.'],
+        ['Stride-to-Snap Transition', 60, 12, 'No glide pause, quick transfer',
+          'Skate through the slot at full stride and release a snap shot in stride, without gliding or pausing first.\n\nThe shot should come off the same rhythm as your skating.'],
+        ['Attack-Triangle Slot Shots', 60, 12, 'Change angle, pick corners',
+          'Set two cones or gloves on the ice to stand in for a defender\'s stick and skates (that space is the "triangle"). Skate at it, pull the puck across or through the triangle to change your angle, and shoot immediately.']
       ] }
     ];
 
@@ -917,6 +1114,8 @@
         kicker: 'Basketball Instructor',
         themeNote: 'Volt Green · Liquid Glass',
         storageKey: 'lab_court_sessions_v1',
+        myDrillsKey: 'lab_court_mydrills_v1',
+        openers: { on: 'c-wu', off: 'c-wu' },
         defaults: [
           {
             id: 'court-full-mix-v2',
@@ -937,37 +1136,49 @@
             drillIds: ['c-wu', 'c-2-0', 'c-0-1', 'c-2-2', 'c-4-0', 'c-0-3', 'c-3-2', 'c-0-4']
           }
         ]
-      }, buildSport('c',
-        { id: 'c-wu', title: 'Warm-Up & Mobility', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, description: '• Jogging, high knees, butt kicks\n• Lunges with twist & defensive slides baseline-to-baseline.' },
-        COURT_GROUPS)),
+      }, buildSport('c', [
+        { id: 'c-wu', title: 'Warm-Up & Mobility', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0,
+          description: '• Jogging, high knees, butt kicks\n• Lunges with twist & defensive slides baseline-to-baseline.',
+          details: 'Two easy laps of jogging to start. Then go baseline to free-throw line and back for each of these: high knees, butt kicks, walking lunges with a twist toward your front leg, and defensive slides.\n\nFinish with arm circles and a few easy jumps.' }
+      ], COURT_GROUPS)),
       rink: Object.assign({
         name: 'Rink Lab',
         kicker: 'Hockey Instructor',
         themeNote: 'Volt Green · Liquid Glass',
         storageKey: 'lab_rink_sessions_v1',
+        myDrillsKey: 'lab_rink_mydrills_v1',
+        openers: { on: 'r-wu', off: 'r-wu-off' },
         defaults: [
           {
             id: 'rink-stick-puck-v2',
             name: 'Stick & Puck Mix',
             durationLabel: '35 min',
+            where: 'on',
             drillIds: ['r-wu', 'r-0-0', 'r-3-0', 'r-1-0', 'r-2-0', 'r-5-0', 'r-3-1', 'r-0-1', 'r-1-1', 'r-2-2', 'r-5-1', 'r-3-4', 'r-5-4']
           },
           {
             id: 'rink-garage-v2',
             name: 'Garage Hands (Off-Ice)',
             durationLabel: '20 min',
+            where: 'off',
             drillIds: ['r-0-0', 'r-0-1', 'r-4-1', 'r-0-4', 'r-4-0', 'r-1-1', 'r-4-4', 'r-1-0']
           },
           {
             id: 'rink-edges-shots-v2',
             name: 'Edges & Shots',
             durationLabel: '25 min',
+            where: 'on',
             drillIds: ['r-wu', 'r-3-0', 'r-3-1', 'r-5-0', 'r-3-3', 'r-5-2', 'r-3-4', 'r-5-3']
           }
         ]
-      }, buildSport('r',
-        { id: 'r-wu', title: 'Ice Warm-Up & Inside Edges', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, description: '• Long strides, C-cuts forward and backward\n• Get low in your knee bend and feel both edges.' },
-        RINK_GROUPS))
+      }, buildSport('r', [
+        { id: 'r-wu', title: 'Ice Warm-Up & Inside Edges', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, where: 'on',
+          description: '• Long strides, C-cuts forward and backward\n• Get low in your knee bend and feel both edges.',
+          details: 'Skate easy laps with long strides to get loose. Then work C-cuts forward and backward between the blue lines, getting low in your knees.\n\nFinish with a few slow glides on each inside edge, then each outside edge, to feel all four edges before the session.' },
+        { id: 'r-wu-off', title: 'Off-Ice Warm-Up', category: 'WARM-UP', type: 'timed', workSec: 180, restSec: 0, where: 'off',
+          description: '• Jog in place, leg swings\n• Hip circles, arm circles',
+          details: 'A general warm-up before off-ice work. Jog in place or skip for a minute, then do leg swings front-to-back and side-to-side, hip circles, and arm circles.\n\nThis is a placeholder. Swap it for your own routine using Create Drill.' }
+      ], RINK_GROUPS))
     };
 
     // =========================================================================
@@ -976,6 +1187,13 @@
     let currentSport = localStorage.getItem('lab_active_sport_v1') || 'court';
     if (!SPORT_DATA[currentSport]) currentSport = 'court';
     let sessionsBySport = { court: [], rink: [] };
+
+    // Rink Lab: on-ice or off-ice drills
+    const MODE_KEY = 'lab_rink_mode_v1';
+    let rinkMode = localStorage.getItem(MODE_KEY) === 'off' ? 'off' : 'on';
+
+    // Drills you created yourself, per sport
+    let myDrills = { court: [], rink: [] };
 
     let activeSession = null;
     let sessionModified = false;
@@ -1019,6 +1237,63 @@
       return parts.join(' · ');
     }
 
+    function loadMyDrills() {
+      ['court', 'rink'].forEach(sport => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(SPORT_DATA[sport].myDrillsKey) || '[]');
+          myDrills[sport] = Array.isArray(parsed) ? parsed.filter(d => d && d.id && d.title) : [];
+        } catch (e) { myDrills[sport] = []; }
+      });
+    }
+
+    function saveMyDrills(sport) {
+      try { localStorage.setItem(SPORT_DATA[sport].myDrillsKey, JSON.stringify(myDrills[sport])); } catch (e) {}
+    }
+
+    // On the Rink tab, only show drills that fit the On-Ice / Off-Ice switch
+    function fitsMode(d) {
+      if (currentSport !== 'rink') return true;
+      const w = d.where || 'both';
+      return w === 'both' || w === rinkMode;
+    }
+
+    // Your drills first, then the built-in library
+    function visibleDrills() {
+      return myDrills[currentSport].concat(SPORT_DATA[currentSport].library).filter(fitsMode);
+    }
+
+    function findAnyDrill(id) {
+      for (const sport of ['court', 'rink']) {
+        const hit = myDrills[sport].find(d => d.id === id) || SPORT_DATA[sport].library.find(d => d.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    // Full write-up for the swipe page. Looks the drill up by id so sessions
+    // saved before descriptions existed still get them.
+    function drillDetails(d) {
+      if (d.details) return d.details;
+      const lib = findAnyDrill(d.id);
+      return (lib && lib.details) || d.description || '';
+    }
+
+    function openerDrill() {
+      const sd = SPORT_DATA[currentSport];
+      return sd.library.find(d => d.id === sd.openers[currentSport === 'rink' ? rinkMode : 'on']);
+    }
+
+    function builderFocusOptions() {
+      const opts = SPORT_DATA[currentSport].focusOptions.filter(o => currentSport !== 'rink' || o.where === 'both' || o.where === rinkMode);
+      if (myDrills[currentSport].some(fitsMode)) opts.push({ key: 'my', label: 'My Drills' });
+      return opts;
+    }
+
+    function segClass(active) {
+      return 'py-3 rounded-xl text-xs font-black uppercase tracking-wider transition '
+        + (active ? 'btn-accent' : 'border border-app bg-surface text-muted-app');
+    }
+
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
@@ -1034,7 +1309,7 @@
     }
 
     function showView(viewId) {
-      ['view-home', 'view-premade', 'view-builder', 'view-workout', 'view-summary'].forEach(id => {
+      ['view-home', 'view-premade', 'view-builder', 'view-picker', 'view-workout', 'view-summary'].forEach(id => {
         $(id).classList.toggle('hidden', id !== viewId);
       });
       $('global-header').classList.toggle('hidden', viewId === 'view-workout' || viewId === 'view-summary');
@@ -1063,7 +1338,16 @@
 
       // Update Home Copy
       const sd = SPORT_DATA[currentSport];
-      $('home-kicker').textContent = sd.kicker;
+      const isRink = currentSport === 'rink';
+      $('home-kicker').textContent = isRink ? `${sd.kicker} · ${rinkMode === 'on' ? 'On-Ice' : 'Off-Ice'}` : sd.kicker;
+
+      // On-Ice / Off-Ice switch (Rink Lab only)
+      $('rink-mode-row').classList.toggle('hidden', !isRink);
+      const pillOn = 'px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider btn-accent text-center';
+      const pillOff = 'px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider text-muted-app text-center';
+      $('mode-on').className = rinkMode === 'on' ? pillOn : pillOff;
+      $('mode-off').className = rinkMode === 'off' ? pillOn : pillOff;
+      html.style.setProperty('--header-h', $('global-header').offsetHeight + 'px');
       $('home-title').innerHTML = `${sd.name}.<br />Lock in.`;
       $('home-theme-note').textContent = sd.themeNote;
       updateHomeCount();
@@ -1075,6 +1359,7 @@
       applyThemeAndSport();
       if (!$('view-premade').classList.contains('hidden')) renderPremadeSessions();
       if (!$('view-builder').classList.contains('hidden')) resetBuilder();
+      if (!$('view-picker').classList.contains('hidden')) openPicker();
     });
 
     $('toggle-rink').addEventListener('click', () => {
@@ -1083,6 +1368,7 @@
       applyThemeAndSport();
       if (!$('view-premade').classList.contains('hidden')) renderPremadeSessions();
       if (!$('view-builder').classList.contains('hidden')) resetBuilder();
+      if (!$('view-picker').classList.contains('hidden')) openPicker();
     });
 
     // =========================================================================
@@ -1096,8 +1382,7 @@
           : key === 'edge' ? settings.edgeMode
           : key === 'break' ? String(settings.breakSec)
           : settings.clockMode;
-        btn.className = 'py-3 rounded-xl text-xs font-black uppercase tracking-wider transition '
-          + (current === val ? 'btn-accent' : 'border border-app bg-surface text-muted-app');
+        btn.className = segClass(current === val);
       });
     }
 
@@ -1164,6 +1449,7 @@
         name: d.name,
         isDefault: true,
         durationLabel: d.durationLabel,
+        where: d.where,
         drills: d.drillIds.map(id => sd.library.find(x => x.id === id)).filter(Boolean).map(clone)
       }));
     }
@@ -1202,6 +1488,13 @@
     // =========================================================================
     // PREMADE SESSIONS
     // =========================================================================
+    function sessionWhereTag(sess) {
+      if (currentSport !== 'rink') return '';
+      const def = SPORT_DATA.rink.defaults.find(d => d.id === sess.id);
+      const w = sess.where || (def && def.where);
+      return w === 'on' ? ' · On-Ice' : w === 'off' ? ' · Off-Ice' : '';
+    }
+
     function renderPremadeSessions() {
       const list = $('sessions-list');
       list.innerHTML = '';
@@ -1213,7 +1506,7 @@
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <span class="text-[10px] font-black uppercase tracking-[0.18em] text-muted-app">${sess.isDefault ? 'Default' : 'Custom Saved'}</span>
+              <span class="text-[10px] font-black uppercase tracking-[0.18em] text-muted-app">${sess.isDefault ? 'Default' : 'Custom Saved'}${sessionWhereTag(sess)}</span>
               <h3 class="text-xl font-black tracking-tight mt-0.5">${esc(sess.name)}</h3>
               <p class="text-xs font-semibold text-muted-app mt-0.5">${sess.drills.length} drills${sess.durationLabel ? ' · ' + esc(sess.durationLabel) : ''}</p>
             </div>
@@ -1326,6 +1619,7 @@
         durationLabel: `~${Math.max(1, Math.round(totalSec / 60))} min`,
         drills
       };
+      if (currentSport === 'rink') newSess.where = rinkMode;
       sessionsBySport[currentSport].unshift(newSess);
       saveSportSessions();
       $('import-text').value = '';
@@ -1383,6 +1677,11 @@
           row.appendChild(btn);
         });
         controls.appendChild(row);
+        const handBtn = document.createElement('button');
+        handBtn.className = 'w-full py-3 rounded-2xl border border-app bg-surface text-[11px] font-black uppercase tracking-wider';
+        handBtn.textContent = 'Or pick your drills by hand →';
+        handBtn.addEventListener('click', openPicker);
+        controls.appendChild(handBtn);
       } else if (builderStep === 1) {
         addChatMsg('coach', 'Got it. <strong>What areas do you want to focus on?</strong> Tap one or more.');
         const grid = document.createElement('div');
@@ -1392,7 +1691,7 @@
         confirmBtn.textContent = 'Generate Workout →';
         confirmBtn.disabled = true;
 
-        sd.focusOptions.forEach(opt => {
+        builderFocusOptions().forEach(opt => {
           const pill = document.createElement('button');
           pill.className = 'px-3.5 py-2 rounded-full border border-app bg-surface text-xs font-bold transition';
           pill.textContent = opt.label;
@@ -1411,7 +1710,7 @@
         });
 
         confirmBtn.addEventListener('click', () => {
-          const labels = builderData.areas.map(k => sd.focusOptions.find(o => o.key === k).label).join(', ');
+          const labels = builderData.areas.map(k => (builderFocusOptions().find(o => o.key === k) || { label: k }).label).join(', ');
           addChatMsg('user', esc(labels));
           generateCustomPlan();
         });
@@ -1429,7 +1728,7 @@
       const budget = (parseInt(builderData.time, 10) || 30) * 60;
       const gap = settings.breakSec;
       const cost = d => (hasTimer(d) ? Number(d.workSec) : 90) + gap; // makes drills: ~90s estimate
-      const picked = [clone(sd.library[0])];
+      const picked = [clone(openerDrill())];
       let used = cost(picked[0]);
 
       const areas = shuffle(builderData.areas.slice());
@@ -1438,7 +1737,7 @@
       while (!full && guard++ < 400) {
         let added = false;
         for (const key of areas) {
-          const pool = sd.pools[key] || [];
+          const pool = key === 'my' ? myDrills[currentSport].filter(fitsMode).map(d => d.id) : (sd.pools[key] || []);
           if (!pool.length) continue;
           if (!queues[key] || !queues[key].length) queues[key] = shuffle(pool.slice());
           let id = queues[key].shift();
@@ -1446,7 +1745,7 @@
             queues[key].push(id);
             id = queues[key].shift();
           }
-          const drill = sd.library.find(d => d.id === id);
+          const drill = findAnyDrill(id);
           if (!drill) continue;
           if (used + cost(drill) > budget + 20) { full = true; break; }
           picked.push(clone(drill));
@@ -1493,6 +1792,7 @@
           durationLabel: builderData.time,
           drills: clone(builderData.generatedDrills)
         };
+        if (currentSport === 'rink') newSess.where = rinkMode;
         sessionsBySport[currentSport].unshift(newSess);
         saveSportSessions();
         showToast('Saved to Premade Sessions');
@@ -1633,7 +1933,7 @@
       $('detail-category').textContent = d.category;
       $('detail-title').textContent = d.title;
       $('detail-meta').textContent = drillMeta(d);
-      $('detail-desc').innerText = d.description || 'No description for this drill.';
+      $('detail-desc').textContent = drillDetails(d) || 'No description for this drill yet.';
 
       const goal = hasReps(d) ? `Goal ${d.target} ${unit}` : '';
       if (phase === 'REST') {
@@ -1892,7 +2192,7 @@
       $('library-modal-title').textContent = mode === 'swap' ? 'Swap Drill' : 'Add Drill After';
       const list = $('library-list');
       list.innerHTML = '';
-      SPORT_DATA[currentSport].library.forEach(d => {
+      visibleDrills().forEach(d => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left p-3.5 rounded-2xl border border-app bg-surface flex items-center justify-between gap-3';
         btn.innerHTML = `<div class="min-w-0"><p class="text-[10px] font-black uppercase tracking-widest text-muted-app">${esc(d.category)}</p><p class="text-sm font-black mt-0.5">${esc(d.title)}</p></div><span class="px-2.5 py-1 rounded-full btn-accent text-[10px] uppercase shrink-0">${esc(drillMeta(d))}</span>`;
@@ -1963,6 +2263,224 @@
       $('summary-save-btn').classList.add('hidden');
     });
 
+    // =========================================================================
+    // ON-ICE / OFF-ICE (Rink Lab only)
+    // =========================================================================
+    function setRinkMode(mode) {
+      if (rinkMode === mode) return;
+      rinkMode = mode;
+      try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+      applyThemeAndSport();
+      if (!$('view-builder').classList.contains('hidden')) resetBuilder();
+      if (!$('view-picker').classList.contains('hidden')) renderPicker();
+      if (!$('view-premade').classList.contains('hidden')) renderPremadeSessions();
+    }
+    $('mode-on').addEventListener('click', () => setRinkMode('on'));
+    $('mode-off').addEventListener('click', () => setRinkMode('off'));
+
+    // =========================================================================
+    // MY DRILLS: create, edit and delete your own drills
+    // =========================================================================
+    let drillForm = { id: null, measure: 'timer', unit: 'MAKES', where: 'both' };
+    let afterDrillSave = null;
+
+    function paintDrillForm() {
+      document.querySelectorAll('[data-measure]').forEach(b => { b.className = segClass(b.dataset.measure === drillForm.measure); });
+      document.querySelectorAll('[data-unit]').forEach(b => { b.className = segClass(b.dataset.unit === drillForm.unit); });
+      document.querySelectorAll('[data-where]').forEach(b => { b.className = segClass(b.dataset.where === drillForm.where); });
+      $('drill-timer-row').classList.toggle('hidden', drillForm.measure !== 'timer');
+      $('drill-goal-row').classList.toggle('hidden', drillForm.measure !== 'goal');
+      $('drill-where-row').classList.toggle('hidden', currentSport !== 'rink');
+      $('drill-delete-btn').classList.toggle('hidden', !drillForm.id);
+      $('drill-modal-title').textContent = drillForm.id ? 'Edit Drill' : 'Create Drill';
+    }
+
+    function openDrillForm(existing, onSaved) {
+      afterDrillSave = onSaved || null;
+      if (existing) {
+        drillForm = {
+          id: existing.id,
+          measure: hasTimer(existing) ? 'timer' : 'goal',
+          unit: existing.unit || 'REPS',
+          where: existing.where || 'both'
+        };
+        $('drill-name').value = existing.title || '';
+        $('drill-secs').value = existing.workSec || 60;
+        $('drill-goal').value = existing.target || 10;
+        $('drill-cues').value = String(existing.description || '').split('\n').map(l => l.replace(/^•\s*/, '')).join('\n');
+        $('drill-details').value = existing.details || '';
+      } else {
+        drillForm = {
+          id: null,
+          measure: 'timer',
+          unit: currentSport === 'rink' ? 'SHOTS' : 'MAKES',
+          where: currentSport === 'rink' ? rinkMode : 'both'
+        };
+        $('drill-name').value = '';
+        $('drill-secs').value = 60;
+        $('drill-goal').value = 10;
+        $('drill-cues').value = '';
+        $('drill-details').value = '';
+      }
+      paintDrillForm();
+      $('drill-modal').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('[data-measure]').forEach(b => b.addEventListener('click', () => { drillForm.measure = b.dataset.measure; paintDrillForm(); }));
+    document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { drillForm.unit = b.dataset.unit; paintDrillForm(); }));
+    document.querySelectorAll('[data-where]').forEach(b => b.addEventListener('click', () => { drillForm.where = b.dataset.where; paintDrillForm(); }));
+    $('drill-close-btn').addEventListener('click', () => $('drill-modal').classList.add('hidden'));
+    $('drill-backdrop').addEventListener('click', () => $('drill-modal').classList.add('hidden'));
+
+    $('drill-save-btn').addEventListener('click', () => {
+      const title = $('drill-name').value.trim();
+      if (!title) return showToast('Give the drill a name');
+      const timed = drillForm.measure === 'timer';
+      const secs = Math.max(5, Math.min(3600, parseInt($('drill-secs').value, 10) || 60));
+      const goal = Math.max(1, Math.min(999, parseInt($('drill-goal').value, 10) || 10));
+      const cues = $('drill-cues').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(s => '• ' + s).join('\n');
+      const drill = {
+        id: drillForm.id || `my-${Date.now()}`,
+        custom: true,
+        title: title.slice(0, 80),
+        category: 'MY DRILLS',
+        type: timed ? 'timed' : 'reps',
+        workSec: timed ? secs : 0,
+        restSec: 0,
+        target: timed ? 0 : goal,
+        unit: timed ? 'REPS' : drillForm.unit,
+        description: cues,
+        details: $('drill-details').value.trim(),
+        where: currentSport === 'rink' ? drillForm.where : 'both'
+      };
+      const list = myDrills[currentSport];
+      const idx = list.findIndex(d => d.id === drill.id);
+      if (idx >= 0) list[idx] = drill; else list.unshift(drill);
+      saveMyDrills(currentSport);
+      $('drill-modal').classList.add('hidden');
+      showToast(idx >= 0 ? 'Drill Updated' : 'Drill Saved');
+      if (afterDrillSave) afterDrillSave(drill);
+    });
+
+    $('drill-delete-btn').addEventListener('click', () => {
+      if (!drillForm.id) return;
+      myDrills[currentSport] = myDrills[currentSport].filter(d => d.id !== drillForm.id);
+      saveMyDrills(currentSport);
+      $('drill-modal').classList.add('hidden');
+      showToast('Drill Deleted');
+      if (afterDrillSave) afterDrillSave(null);
+    });
+
+    // =========================================================================
+    // BUILD BY HAND: pick the exact drills you want, in your order
+    // =========================================================================
+    let pickerChosen = [];
+
+    function openPicker() {
+      pickerChosen = [];
+      $('picker-name').value = '';
+      renderPicker();
+      showView('view-picker');
+      window.scrollTo(0, 0);
+    }
+
+    function renderPicker() {
+      $('picker-mode-label').textContent = currentSport === 'rink'
+        ? `Rink Lab · ${rinkMode === 'on' ? 'On-Ice' : 'Off-Ice'} drills`
+        : 'Court Lab drills';
+
+      // Your session, in order
+      const chosen = $('picker-chosen');
+      chosen.innerHTML = '';
+      $('picker-count').textContent = `${pickerChosen.length} ${pickerChosen.length === 1 ? 'drill' : 'drills'}`;
+      if (!pickerChosen.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs font-semibold text-muted-app px-1 py-2';
+        empty.textContent = 'Nothing yet. Tap + on any drill below to add it.';
+        chosen.appendChild(empty);
+      }
+      pickerChosen.forEach((d, i) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl border border-app bg-surface px-3.5 py-2.5 flex items-center gap-2';
+        row.innerHTML = `
+          <span class="text-xs font-black tabular-nums text-muted-app w-5 shrink-0">${i + 1}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-black truncate">${esc(d.title)}</p>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app">${esc(drillMeta(d))}</p>
+          </div>
+          <button data-act="up" aria-label="Move up" class="w-8 h-8 rounded-lg border border-app bg-surface-2 text-xs font-black shrink-0">↑</button>
+          <button data-act="down" aria-label="Move down" class="w-8 h-8 rounded-lg border border-app bg-surface-2 text-xs font-black shrink-0">↓</button>
+          <button data-act="del" aria-label="Remove" class="w-8 h-8 rounded-lg border border-app bg-surface-2 text-xs font-black shrink-0">✕</button>`;
+        row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+          const act = btn.dataset.act;
+          if (act === 'del') pickerChosen.splice(i, 1);
+          if (act === 'up' && i > 0) [pickerChosen[i - 1], pickerChosen[i]] = [pickerChosen[i], pickerChosen[i - 1]];
+          if (act === 'down' && i < pickerChosen.length - 1) [pickerChosen[i + 1], pickerChosen[i]] = [pickerChosen[i], pickerChosen[i + 1]];
+          renderPicker();
+        }));
+        chosen.appendChild(row);
+      });
+
+      // Drill library, grouped by category (My Drills first)
+      const lib = $('picker-library');
+      lib.innerHTML = '';
+      let lastCat = null;
+      visibleDrills().forEach(d => {
+        if (d.category !== lastCat) {
+          lastCat = d.category;
+          const h = document.createElement('p');
+          h.className = 'text-[10px] font-black uppercase tracking-[0.2em] text-muted-app px-1 pt-3';
+          h.textContent = d.category;
+          lib.appendChild(h);
+        }
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl border border-app bg-surface px-3.5 py-2.5 flex items-center gap-2';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-black">${esc(d.title)}</p>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-muted-app">${esc(drillMeta(d))}</p>
+          </div>
+          ${d.custom ? '<button data-act="edit" class="px-2.5 h-9 rounded-lg border border-app bg-surface-2 text-[10px] font-black uppercase shrink-0">Edit</button>' : ''}
+          <button data-act="add" aria-label="Add drill" class="w-9 h-9 rounded-full btn-accent text-lg font-black shrink-0">+</button>`;
+        row.querySelector('[data-act="add"]').addEventListener('click', () => {
+          pickerChosen.push(clone(d));
+          renderPicker();
+          showToast('Added');
+        });
+        const edit = row.querySelector('[data-act="edit"]');
+        if (edit) edit.addEventListener('click', () => openDrillForm(d, renderPicker));
+        lib.appendChild(row);
+      });
+    }
+
+    function savePickedSession(startAfter) {
+      if (!pickerChosen.length) return showToast('Add at least 1 drill');
+      const totalSec = pickerChosen.reduce((sum, d) => sum + (hasTimer(d) ? Number(d.workSec) : 90) + settings.breakSec, 0);
+      const newSess = {
+        id: `${currentSport}-hand-${Date.now()}`,
+        name: $('picker-name').value.trim() || 'My Session',
+        isDefault: false,
+        durationLabel: `~${Math.max(1, Math.round(totalSec / 60))} min`,
+        drills: clone(pickerChosen)
+      };
+      if (currentSport === 'rink') newSess.where = rinkMode;
+      sessionsBySport[currentSport].unshift(newSess);
+      saveSportSessions();
+      showToast('Saved to Premade Sessions');
+      if (startAfter) startWorkout(newSess);
+      else { renderPremadeSessions(); showView('view-premade'); }
+    }
+
+    $('picker-create-btn').addEventListener('click', () => openDrillForm(null, d => {
+      if (d) pickerChosen.push(clone(d));
+      renderPicker();
+    }));
+    $('picker-save-btn').addEventListener('click', () => savePickedSession(false));
+    $('picker-start-btn').addEventListener('click', () => savePickedSession(true));
+    $('picker-back-btn').addEventListener('click', () => { renderPremadeSessions(); showView('view-premade'); });
+    $('premade-hand-btn').addEventListener('click', openPicker);
+    $('library-create-btn').addEventListener('click', () => openDrillForm(null, () => openLibraryModal(libraryMode)));
+
     // Nav Wiring
     $('go-premade-btn').addEventListener('click', () => { renderPremadeSessions(); showView('view-premade'); });
     $('go-builder-btn').addEventListener('click', () => { resetBuilder(); showView('view-builder'); });
@@ -1973,6 +2491,7 @@
 
     // Init
     generateLabHomeIcon();
+    loadMyDrills();
     loadAllSessions();
     applyThemeAndSport();
 
@@ -1980,7 +2499,7 @@
     // AUTO-UPDATE: when a newer version has been published, load it right away
     // instead of waiting on the phone's saved copy. Never interrupts a workout.
     // =========================================================================
-    const APP_VERSION = 'Dec 23, 3:16 PM';
+    const APP_VERSION = 'Dec 23, 3:28 PM';
     $('app-version').textContent = 'Version ' + APP_VERSION;
 
     async function checkForUpdate() {
