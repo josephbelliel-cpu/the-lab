@@ -666,6 +666,7 @@
           <textarea id="ideas-text" rows="5" class="lab-field" placeholder="Jot ideas here. They save on this phone as you type."></textarea>
           <button id="ideas-copy-btn" class="w-full mt-2 py-3.5 rounded-2xl btn-accent text-xs uppercase tracking-wider">Copy All Ideas</button>
         </div>
+        <p id="app-version" class="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-app pb-1"></p>
       </div>
     </div>
   </div>
@@ -1974,6 +1975,30 @@
     generateLabHomeIcon();
     loadAllSessions();
     applyThemeAndSport();
+
+    // =========================================================================
+    // AUTO-UPDATE: when a newer version has been published, load it right away
+    // instead of waiting on the phone's saved copy. Never interrupts a workout.
+    // =========================================================================
+    const APP_VERSION = 'Dec 23, 3:12 PM';
+    $('app-version').textContent = 'Version ' + APP_VERSION;
+
+    async function checkForUpdate() {
+      try {
+        if (!/^https?:$/.test(location.protocol)) return;
+        if (!$('view-workout').classList.contains('hidden')) return;
+        const res = await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+        if (!m || m[1] === APP_VERSION) return;
+        if (new URLSearchParams(location.search).get('v') === m[1]) return;
+        location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    });
 
     // =========================================================================
     // MOVING BACKGROUND: Volt Green contour lines on a slow 60-second loop
