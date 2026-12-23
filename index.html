@@ -800,12 +800,13 @@
         pools[key] = [];
         g.drills.forEach((d, di) => {
           const id = `${prefix}-${gi}-${di}`;
+          const makes = /MAKE|SHOT|GOAL/.test(g.unit);
           library.push({
             id,
             title: d[0],
             category: g.badge,
-            type: 'both',
-            workSec: d[1],
+            type: makes ? 'reps' : 'both',
+            workSec: makes ? 0 : d[1],
             restSec: 0,
             target: d[2],
             unit: g.unit,
@@ -1004,8 +1005,10 @@
       return arr;
     }
 
-    // Works for old saved drills (timer OR reps) and new ones (both)
-    const hasTimer = d => Number(d.workSec) > 0;
+    // RULE: any drill that counts makes, shots or goals has no timer. It shows
+    // the goal as the big number and waits for Next. Applies to saved sessions too.
+    const isMakesDrill = d => /MAKE|SHOT|GOAL/i.test(d.unit || '') && Number(d.target) > 0;
+    const hasTimer = d => Number(d.workSec) > 0 && !isMakesDrill(d);
     const hasReps = d => Number(d.target) > 0;
 
     function drillMeta(d) {
@@ -1314,7 +1317,7 @@
     $('import-save-btn').addEventListener('click', () => {
       const drills = parseImport($('import-text').value);
       if (!drills.length) return showToast('No drills found');
-      const totalSec = drills.reduce((sum, d) => sum + (d.workSec || 90) + settings.breakSec, 0);
+      const totalSec = drills.reduce((sum, d) => sum + (hasTimer(d) ? d.workSec : 90) + settings.breakSec, 0);
       const newSess = {
         id: `${currentSport}-import-${Date.now()}`,
         name: $('import-name').value.trim() || 'Imported Session',
@@ -1424,7 +1427,7 @@
       // Fill the chosen time: each drill costs its work time plus the break
       const budget = (parseInt(builderData.time, 10) || 30) * 60;
       const gap = settings.breakSec;
-      const cost = d => (Number(d.workSec) || 90) + gap;
+      const cost = d => (hasTimer(d) ? Number(d.workSec) : 90) + gap; // makes drills: ~90s estimate
       const picked = [clone(sd.library[0])];
       let used = cost(picked[0]);
 
@@ -1641,7 +1644,7 @@
         if (settings.clockMode === 'up') parts.push('Count Up');
         $('timer-subtext').textContent = parts.filter(Boolean).join(' · ');
       } else {
-        $('timer-phase-pill').textContent = 'REPS';
+        $('timer-phase-pill').textContent = 'GOAL';
         $('timer-subtext').textContent = `${unit} · Tap next when done`;
       }
 
